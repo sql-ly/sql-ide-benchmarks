@@ -60,7 +60,8 @@ class Session:
             "port": "" if files else str(proxy_port(engine)), "user": "" if files else ENGINES[engine][4],
             "password": PASSWORD, "database": str(DATA / f"bench.{engine}") if files else DATABASE,
             "width": str(WIDTH), "height": str(HEIGHT), "cdp": str(CDP_PORT), "recipes": str(ROOT / "tools" / "recipes"),
-            "python": sys.executable,
+            "python": sys.executable, "userhome": str(Path.home()), "appdata": os.environ.get("APPDATA", ""),
+            "localappdata": os.environ.get("LOCALAPPDATA", ""), "programfiles": os.environ.get("PROGRAMFILES", ""),
         }
         self.vars.update(self.r.get("vars", {}))
         per = (self.r.get("engines") or {}).get(engine)
@@ -78,6 +79,7 @@ class Session:
 
     def reset_profile(self):
         """A new, empty profile. `keep` paths survive: JDBC drivers are downloaded once, not before every test."""
+        self.reset_real_paths()
         kept = STATE / "keep" / self.tool["id"]
         for k in self.r.get("keep", []):
             if (self.home / k).exists():
@@ -96,6 +98,25 @@ class Session:
         if self.r.get("seed_command"):
             subprocess.run([self._glob(self.sub(a)) for a in self.r["seed_command"]], env=self.env(), check=True, timeout=120,
                            stdout=subprocess.DEVNULL)
+
+    def reset_real_paths(self):
+        """Some Windows and macOS apps ignore redirected profile folders. Their recipes list the real ones in `real_paths`.
+
+        Those are deleted between tests, so refuse outright if they existed before the benchmark first ran."""
+        owned = STATE / "real-paths.json"
+        ours = json.loads(owned.read_text()) if owned.exists() else []
+        for raw in self.r.get("real_paths", []):
+            p = Path(self.sub(raw))
+            if len(p.parts) < 4:
+                raise ToolFailed(f"refusing to manage {p}: too close to the root")
+            if str(p) not in ours:
+                if p.exists():
+                    raise ToolFailed(f"{p} already exists. It looks like a real {self.tool['name']} profile, and the benchmark "
+                                     "would delete it. Use a fresh login or VM.")
+                ours.append(str(p))
+                owned.parent.mkdir(parents=True, exist_ok=True)
+                owned.write_text(json.dumps(ours))
+            shutil.rmtree(p, ignore_errors=True)
 
     def env(self):
         e = dict(os.environ, HOME=str(self.home), XDG_CONFIG_HOME=str(self.home / ".config"),

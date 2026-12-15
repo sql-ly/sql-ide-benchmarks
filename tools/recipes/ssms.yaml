@@ -1,0 +1,13 @@
+# Never run yet. SSMS no longer takes a password on the command line, so the connection dialog has to be filled in.
+launch: ["{{programfiles}}/Microsoft SQL Server Management Studio 22/Release/Common7/IDE/SSMS.exe", "-S", "{{host}},{{port}}", "-d", "{{database}}", "-U", "{{user}}", "-C", "-nosplash"]
+engines: {mssql: {}}
+process: ^ssms
+open: ["wait 15", "ifwindow Connect | type {{password}} | key enter", "wait 8", "arrange", "key ctrl+n", "settle 2"]
+run: ["key f5"]
+after_paste: ["key esc"]
+cancel: ["key alt+pause"]
+focus_results: ["click 1000 800"]
+last_row: ["key ctrl+end"]
+copy_all: ["key ctrl+a", "key ctrl+c"]
+full: {same_as_default: true}
+platforms: {windows: {}}

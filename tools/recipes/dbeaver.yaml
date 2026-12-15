@@ -1,5 +1,5 @@
 launch:
-  - "{{app}}/dbeaver/dbeaver"
+  - "{{bin}}"
   - -data
   - "{{home}}/workspace"
   - -nosplash
@@ -21,10 +21,10 @@ open:
   - "settle 2"
 focus_editor: ["click 900 300"]
 after_paste: ["key esc"]
-run: ["key ctrl+enter"]
+run: ["key mod+enter"]
 focus_results: ["click 800 800"]
-last_row: ["key ctrl+end"]
-copy_all: ["key ctrl+a", "key ctrl+c"]
+last_row: ["key mod+end"]
+copy_all: ["key mod+a", "key mod+c"]
 full:
   seed:
     - path: workspace/.metadata/.plugins/org.eclipse.core.runtime/.settings/org.jkiss.dbeaver.core.prefs
@@ -33,4 +33,11 @@ full:
       text: "eclipse.preferences.version=1\nresultset.maxrows=0\n"
     - path: workspace/.metadata/.plugins/org.eclipse.core.runtime/.settings/org.jkiss.dbeaver.ui.editors.data.prefs
       text: "eclipse.preferences.version=1\nresultset.maxrows=0\n"
-platforms: {linux: {}}
+platforms:
+  linux:
+    vars: {bin: "{{app}}/dbeaver/dbeaver"}
+    verified: 26.3.0 on 2026-12-15
+  windows:
+    vars: {bin: "{{app}}/dbeaver/dbeaver.exe"}
+  macos:
+    vars: {bin: "{{app}}/DBeaver.app/Contents/MacOS/dbeaver"}

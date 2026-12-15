@@ -15,6 +15,7 @@ RESULTS = ROOT / "results"
 COMPOSE = ROOT / "docker" / "compose.yml"
 
 WIDTH, HEIGHT = 1920, 1080
+# Throwaway credentials for containers that listen on loopback only.
 USER, PASSWORD, DATABASE = "bench", "Bench_2026x", "bench"
 TIERS = {"100": 100, "5k": 5_000, "100k": 100_000, "1m": 1_000_000, "5m": 5_000_000}
 

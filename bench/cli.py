@@ -323,7 +323,7 @@ def cmd_pose(a):
 
 def cmd_report(a):
     from .report import write
-    write(RESULTS / a.dir if not os.path.isabs(a.dir) else __import__("pathlib").Path(a.dir))
+    write(RESULTS / a.dir)
 
 
 def cmd_teardown(a):
@@ -331,6 +331,9 @@ def cmd_teardown(a):
     from . import db
     db.down(a.wipe_data)
     import shutil
+    owned = STATE / "real-paths.json"
+    for p in json.loads(owned.read_text()) if owned.exists() else []:  # profiles we created outside our own folder
+        shutil.rmtree(p, ignore_errors=True)
     shutil.rmtree(STATE, ignore_errors=True)
 
 
@@ -383,5 +386,3 @@ def main():
     a = p.parse_args()
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))  # so cleanup runs when we are killed
     a.fn(a)
-
-

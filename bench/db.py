@@ -1,5 +1,4 @@
 """Docker database lifecycle: up, seed, verify, down."""
-import json
 import os
 import sqlite3
 import subprocess
@@ -196,15 +195,8 @@ def seed_redis():
 
 
 def down(wipe_data):
-    compose("--profile", "runner", "down", "-v", "--remove-orphans")
+    compose("--profile", "runner", "down", "-v", "--remove-orphans", "--rmi", "local")
     if wipe_data:
         # Only files this benchmark generates; BENCH_DATA_DIR may be a folder with other things in it.
         for n in ("bench_rows.csv", "wide_5k.csv", "big_cells.csv", "bench.sqlite", "bench.duckdb", "manifest.json"):
             (DATA / n).unlink(missing_ok=True)
-
-
-def served_rows(engine):
-    """Rows the server actually produced for SELECTs on bench tables since reset. Postgres only."""
-    out = sql(engine, "SELECT coalesce(sum(rows),0) FROM pg_stat_statements WHERE query ILIKE '%rows_%' "
-                      "AND query NOT ILIKE '%pg_stat%';")
-    return int(json.loads(out))

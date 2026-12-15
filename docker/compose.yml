@@ -33,7 +33,7 @@ services:
   mssql:
     <<: *limits
     image: mcr.microsoft.com/mssql/server:2022-latest
-    environment: {ACCEPT_EULA: "Y", MSSQL_SA_PASSWORD: Bench_2026x, MSSQL_PID: Developer, MSSQL_MEMORY_LIMIT_MB: "4096"}
+    environment: {ACCEPT_EULA: "Y", MSSQL_SA_PASSWORD: Bench_2026x, MSSQL_PID: Developer, MSSQL_MEMORY_LIMIT_MB: "${BENCH_MSSQL_MB:-4096}"}
     ports: ["127.0.0.1:51433:1433"]
     volumes: ["${BENCH_DATA_DIR:-../data}:/data:ro", "mssql:/var/opt/mssql"]
     healthcheck: {test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P Bench_2026x -Q 'select 1' -b"], interval: 5s, retries: 90}
