@@ -1,0 +1,35 @@
+import time
+
+
+class BaseInput:
+    """key("ctrl+shift+Return"), click(x, y), type("text"). `mod` is cmd on macOS and ctrl elsewhere."""
+    MOD = "ctrl"
+    scale = 1.0
+
+    def key(self, combo):
+        names = [self.MOD if k == "mod" else k for k in combo.split("+")]
+        for k in names:
+            self._key(k, True)
+        for k in reversed(names):
+            self._key(k, False)
+        self.flush()
+
+    def click(self, x, y, button=1, count=1):
+        self.move(x, y)
+        time.sleep(0.03)
+        for _ in range(count):
+            self._button(x, y, button, True)
+            self._button(x, y, button, False)
+            self.flush()
+
+    def wheel(self, x, y, notches):
+        """Scroll down (positive) or up, one wheel notch at a time."""
+        self._wheel(x, y, notches)
+        self.flush()
+
+    def flush(self):
+        pass
+
+    def display_problems(self):
+        """Reasons this display does not meet the 1920x1080 at 100% rule."""
+        return []

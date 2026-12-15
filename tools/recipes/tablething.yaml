@@ -1,0 +1,2 @@
+launch: ["{{app}}/usr/bin/tablething-app"]
+platforms: {linux: {}}

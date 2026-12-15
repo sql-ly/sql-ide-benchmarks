@@ -1,0 +1,29 @@
+vars:
+  cfg: .config/SQLLY
+  pid1: 11111111-1111-4111-8111-111111111111
+seed:
+  - path: "{{cfg}}/connections.json"
+    text: |
+      {"version": 1, "clients": [], "projects": [], "profiles": [{"id": "{{pid1}}", "name": "Bench", "server": "{{host}}",
+       "port": {{port}}, "database": "{{database}}", "database_type": "{{db_type}}", "environment": "DEV",
+       "authentication": {"SqlLogin": {"username": "{{user}}", "secret_ref": {"provider": "InMemory", "key": "{{password}}"}}},
+       "encrypt": false, "trust_server_certificate": true, "timeout_seconds": 30, "application_name": "SQLLY"}]}
+  - path: .local/share/SQLLY/tip-of-the-day.json
+    text: '{"show_on_startup": false, "next_index": 1, "configVersion": 4}'
+engines:
+  postgres: {db_type: Postgres}
+  mysql: {db_type: MySql}
+  mariadb: {db_type: MariaDb}
+  mssql: {db_type: SqlServer}
+  clickhouse: {db_type: ClickHouse}
+launch: ["{{app}}/linux/SQLLY"]
+open: ["click 1000 604", "settle 1.5"]
+focus_editor: ["click 1000 400"]
+after_paste: ["key esc"]
+run: ["key ctrl+enter"]
+cancel: ["key shift+esc"]
+focus_results: ["click 900 940"]
+# No last_row: the grid has no key for it.
+copy_all: ["key super+a", "key super+c"]
+full: {same_as_default: true}
+platforms: {linux: {}}

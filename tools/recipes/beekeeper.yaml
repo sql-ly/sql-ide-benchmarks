@@ -1,0 +1,2 @@
+launch: ["{{app}}/squashfs-root/beekeeper-studio-bin", "--no-sandbox", "--remote-debugging-port={{cdp}}", "--remote-allow-origins=http://127.0.0.1:{{cdp}}"]
+platforms: {linux: {}}

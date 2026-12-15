@@ -1,0 +1,407 @@
+"""Starts one tool in a throwaway profile, drives it to a connected editor, and measures what happens next."""
+import glob
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+import numpy as np
+
+from . import proxy
+from .catalog import recipe
+from .config import DATA, DATABASE, ENGINES, HEIGHT, OS, PASSWORD, ROOT, STATE, TOOLS_DIR, WIDTH, proxy_port, upstream
+from .drivers import Input
+from .metrics import Sampler, Tree
+from .observe import TILES, Screen, drop_blinks, now
+
+CDP_PORT = 9333
+
+
+class ToolFailed(Exception):
+    pass
+
+
+def start_proxy():
+    specs = [f"{v[3]}={':'.join(map(str, upstream(e)))}" for e, v in ENGINES.items()]
+    p = subprocess.Popen([sys.executable, "-m", "bench.proxy", *specs], cwd=ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                         text=True)
+    if p.stdout.readline().strip() != "ready":
+        raise SystemExit("the measuring proxy did not start; is another benchmark run still active?")
+    return p
+
+
+class Session:
+    def __init__(self, tool, engine, mode="default"):
+        self.tool, self.engine, self.mode = tool, engine, mode
+        self.r = recipe(tool)
+        if self.r is None:
+            raise ToolFailed("no recipe for this platform")
+        if mode == "full":
+            for k, v in (self.r.get("full") or {}).items():
+                if k in ("env", "vars") and k in self.r:
+                    self.r[k] = {**self.r[k], **v}
+                elif k == "seed":
+                    self.r["seed"] = self.r.get("seed", []) + v
+                elif k not in ("same_as_default", "unsupported"):
+                    self.r[k] = v
+        self.home = STATE / "home" / tool["id"]
+        self.input, self.screen, self.sampler, self.tree, self.server = Input(), None, None, None, None
+        self.wire = proxy.Client()
+        self.procs = []
+        app = TOOLS_DIR / tool["id"] / "app"
+        files = engine in ("sqlite", "duckdb")
+        self.vars = {
+            "app": str(app), "home": str(self.home), "engine": engine, "host": "127.0.0.1",
+            "port": "" if files else str(proxy_port(engine)), "user": "" if files else ENGINES[engine][4],
+            "password": PASSWORD, "database": str(DATA / f"bench.{engine}") if files else DATABASE,
+            "width": str(WIDTH), "height": str(HEIGHT), "cdp": str(CDP_PORT), "recipes": str(ROOT / "tools" / "recipes"),
+            "python": sys.executable,
+        }
+        self.vars.update(self.r.get("vars", {}))
+        per = (self.r.get("engines") or {}).get(engine)
+        if self.r.get("engines") and per is None:
+            raise ToolFailed(f"the recipe has no {engine} connection")
+        self.vars.update(per or {})
+
+    def sub(self, text):
+        for _ in range(2):  # engine values may refer to other variables
+            for k, v in self.vars.items():
+                text = text.replace("{{" + k + "}}", str(v))
+        return text
+
+    # ---- lifecycle
+
+    def reset_profile(self):
+        """A new, empty profile. `keep` paths survive: JDBC drivers are downloaded once, not before every test."""
+        kept = STATE / "keep" / self.tool["id"]
+        for k in self.r.get("keep", []):
+            if (self.home / k).exists():
+                shutil.rmtree(kept / k, ignore_errors=True)
+                (kept / k).parent.mkdir(parents=True, exist_ok=True)
+                shutil.move(self.home / k, kept / k)
+        shutil.rmtree(self.home, ignore_errors=True)
+        self.home.mkdir(parents=True)
+        if kept.exists():
+            shutil.copytree(kept, self.home, dirs_exist_ok=True)
+        for f in self.r.get("seed", []):
+            p = Path(self.sub(f["path"]))
+            p = p if p.is_absolute() else self.home / p
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(self.sub(f["text"]), encoding="utf8", newline="\n")
+        if self.r.get("seed_command"):
+            subprocess.run([self._glob(self.sub(a)) for a in self.r["seed_command"]], env=self.env(), check=True, timeout=120,
+                           stdout=subprocess.DEVNULL)
+
+    def env(self):
+        e = dict(os.environ, HOME=str(self.home), XDG_CONFIG_HOME=str(self.home / ".config"),
+                 XDG_DATA_HOME=str(self.home / ".local/share"), XDG_CACHE_HOME=str(self.home / ".cache"),
+                 XDG_STATE_HOME=str(self.home / ".local/state"))
+        if OS == "windows":
+            e.update(APPDATA=str(self.home / "AppData/Roaming"), LOCALAPPDATA=str(self.home / "AppData/Local"),
+                     USERPROFILE=str(self.home))
+        if self.tool["kind"] == "jvm":  # Java takes the home folder from the account, not from $HOME
+            e["JAVA_TOOL_OPTIONS"] = f"-Duser.home={self.home}"
+        e.update({k: self.sub(str(v)) for k, v in self.r.get("env", {}).items()})
+        return e
+
+    def _glob(self, arg):
+        if "*" in arg and (arg.startswith("/") or arg[1:3] in (":\\", ":/")):
+            hits = sorted(glob.glob(arg))
+            if not hits:
+                raise ToolFailed(f"nothing matches {arg}")
+            return hits[0]
+        return arg
+
+    def _spawn(self, argv, log):
+        fh = open(self.home / log, "ab")
+        p = subprocess.Popen([self._glob(self.sub(a)) for a in argv], env=self.env(), cwd=self.home, stdout=fh, stderr=fh,
+                             stdin=subprocess.DEVNULL)
+        self.procs.append(p)
+        return p
+
+    def launch(self):
+        """Returns t0, taken just before the process is created."""
+        self.input.move(WIDTH - 1, HEIGHT - 1)
+        self.screen = Screen()
+        self.screen.start()
+        time.sleep(0.3)
+        since, t0 = time.time(), now()
+        argv = self.r["launch"]
+        kind = self.tool["kind"]
+        if self.r.get("server"):
+            self.server = self._spawn(self.r["server"], "server.log")
+            self._wait_http(self.sub(self.r["url"]))
+        if kind == "web":
+            argv = ["{{browser}}", "--app=" + self.r["url"], "--user-data-dir={{home}}/browser", "--no-first-run",
+                    "--no-default-browser-check", "--window-position=0,0", "--window-size={{width}},{{height}}",
+                    "--disable-sync", "--password-store=basic", "--remote-debugging-port={{cdp}}",
+                    "--remote-allow-origins=http://127.0.0.1:{{cdp}}"]
+            self.vars["browser"] = browser()
+        elif kind == "tui":
+            argv = terminal() + argv
+        p = self._spawn(argv, "tool.log")
+        self.tree = Tree(p.pid, self.r.get("process"), since)
+        if self.server:
+            server_tree, main = Tree(self.server.pid), self.tree.procs
+            self.tree.procs = lambda: main() + server_tree.procs()
+        self.sampler = Sampler(self.tree)
+        self.sampler.start()
+        return t0
+
+    def _wait_http(self, url, timeout=90):
+        end = time.time() + timeout
+        while time.time() < end:
+            try:
+                urllib.request.urlopen(url, timeout=2).read(1)
+                return
+            except urllib.error.HTTPError:
+                return
+            except OSError:
+                if self.server.poll() is not None:
+                    raise ToolFailed("its web server exited: " + self.tail("server.log"))
+                time.sleep(0.05)
+        raise ToolFailed("its web server never answered")
+
+    def tail(self, name):
+        p = self.home / name
+        return p.read_text(errors="replace")[-400:] if p.exists() else ""
+
+    def wait_window(self, timeout=90):
+        end = time.time() + timeout
+        while time.time() < end:
+            if self.input.windows([p.pid for p in self.tree.procs()]):
+                return
+            if not self.tree.procs():
+                raise ToolFailed("exited before showing a window: " + self.tail("tool.log"))
+            time.sleep(0.05)
+        raise ToolFailed("never showed a window")
+
+    def open(self):
+        """From a fresh window to a connected, focused, empty query editor."""
+        self.wait_window()
+        self.settle(quiet=1.5, timeout=60)
+        self.input.arrange([p.pid for p in self.tree.procs()])
+        self.steps(self.r.get("open", []))
+        self.settle(quiet=1.0, timeout=30)
+
+    def close(self):
+        for x in (self.screen, self.sampler):
+            if x:
+                x.stop()
+        if self.tree:
+            self.tree.kill()
+        for p in self.procs:
+            if p.poll() is None:
+                p.kill()
+            p.wait(5)
+
+    def alive(self):
+        return bool(self.tree.procs())
+
+    def check(self):
+        if self.screen.error:
+            raise SystemExit(f"screen capture failed: {self.screen.error!r}")
+        if not self.alive():
+            raise ToolFailed("the tool crashed or was killed (out of memory?): " + self.tail("tool.log"))
+
+    # ---- driving
+
+    def steps(self, items):
+        for item in items or []:
+            op, _, arg = item.partition(" ")
+            arg = self.sub(arg)
+            if op == "key":
+                self.input.key(arg)
+            elif op in ("click", "dclick", "rclick"):
+                x, y = map(int, arg.split()[:2])
+                self.input.click(x, y, 3 if op == "rclick" else 1, 2 if op == "dclick" else 1)
+            elif op == "wheel":  # wheel X Y NOTCHES
+                x, y, n = map(int, arg.split())
+                self.input.move(x, y)
+                self.input.wheel(x, y, n)
+            elif op == "type":
+                self.input.type(arg)
+            elif op == "paste":
+                self.paste(arg)
+            elif op == "wait":
+                time.sleep(float(arg))
+            elif op == "settle":
+                self.settle(quiet=float(arg or 1), timeout=60)
+            elif op == "window":  # wait for a window whose title contains the text
+                self.wait_title(arg)
+            elif op == "ifwindow":  # ifwindow TITLE | step | step: only when such a window is open
+                title, *rest = [x.strip() for x in arg.split("|")]
+                if any(title.lower() in w[4].lower() for w in self.input.windows([p.pid for p in self.tree.procs()])):
+                    self.steps(rest)
+            elif op == "arrange":
+                self.input.arrange([p.pid for p in self.tree.procs()])
+            elif op == "js":
+                self.js(arg)
+            elif op == "park":
+                self.input.move(WIDTH - 1, HEIGHT - 1)
+            else:
+                raise ValueError(f"unknown step {item!r}")
+            time.sleep(0.08)
+
+    def wait_title(self, text, timeout=60):
+        end = time.time() + timeout
+        while time.time() < end:
+            if any(text.lower() in w[4].lower() for w in self.input.windows([p.pid for p in self.tree.procs()])):
+                return
+            time.sleep(0.1)
+        raise ToolFailed(f"no window titled {text!r}")
+
+    def js(self, code, timeout=30):
+        """Setup only (login forms). Never used inside a timed section."""
+        import websocket
+        end = time.time() + timeout
+        while True:
+            try:
+                tabs = json.load(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json", timeout=2))
+                page = [t for t in tabs if t["type"] == "page" and not t["url"].startswith("devtools")][0]
+                ws = websocket.create_connection(page["webSocketDebuggerUrl"], timeout=10,
+                                                 origin=f"http://127.0.0.1:{CDP_PORT}")
+                try:
+                    ws.send(json.dumps({"id": 1, "method": "Runtime.evaluate",
+                                        "params": {"expression": code, "awaitPromise": True, "userGesture": True}}))
+                    while True:
+                        m = json.loads(ws.recv())
+                        if m.get("id") == 1:
+                            break
+                finally:
+                    ws.close()
+                if "exceptionDetails" not in m["result"]:
+                    return m["result"]["result"].get("value")
+                err = m["result"]["exceptionDetails"]["exception"].get("description", "")
+            except (OSError, IndexError, websocket.WebSocketException) as e:
+                err = repr(e)
+            if time.time() > end:
+                raise ToolFailed(f"setup script failed: {err[:300]}")
+            time.sleep(0.25)
+
+    def paste(self, text):
+        self.input.set_clipboard(text)
+        time.sleep(0.05)
+        self.input.key(self.r.get("paste", "mod+v"))
+
+    def set_sql(self, text):
+        self.steps(self.r.get("focus_editor", []))
+        for k in self.r.get("clear_editor", ["key mod+a", "key delete"]):
+            self.steps([k])
+        self.paste(text)
+        self.steps(self.r.get("after_paste", []))
+        self.settle(quiet=0.5, timeout=20)
+
+    def run(self):
+        for s in self.r["run"]:
+            self.steps([s])
+
+    # ---- measuring
+
+    def settle(self, quiet=1.0, timeout=60):
+        t0, end = now(), now() + int(timeout * 1e9)
+        while now() < end:
+            time.sleep(0.05)
+            ev = drop_blinks(self.screen.since(t0))
+            last = ev[-1][0] if ev else t0
+            if now() - last > quiet * 1e9:
+                return True
+        return False
+
+    def noise(self, secs=1.3):
+        """Tiles that change with nobody touching the tool: carets, clocks, spinners."""
+        t = now()
+        time.sleep(secs)
+        mask = np.zeros_like(np.empty((HEIGHT // 40, WIDTH // 40), bool))
+        for _, c in self.screen.since(t):
+            mask |= c
+        return mask if mask.sum() <= TILES * 0.02 else np.zeros_like(mask)
+
+    def measure(self, action, wire=False, timeout=180, quiet=1.5, t0=None, mask=True):
+        """Runs `action`, then waits until pixels, packets and CPU have all gone quiet."""
+        mask = self.noise() if mask else None
+        grabs = len(self.screen.grabs)
+        self.wire.reset()
+        t0 = t0 or now()
+        action()
+        timed_out, idle_at = True, None
+        while now() - t0 < timeout * 1e9:
+            time.sleep(0.05)
+            self.check()
+            st = self.wire.stats()
+            ev = drop_blinks(self.screen.since(t0, mask))
+            if wire and st["s2c_first"] is None:
+                continue
+            last = max(ev[-1][0] if ev else t0, st["s2c_last"] or t0, st["c2s_last"] or t0)
+            idle = now() - last
+            if idle < quiet * 1e9:
+                idle_at = None
+                continue
+            # Quiet on screen but still computing: give it time to paint, but do not wait forever on tools that never idle.
+            idle_at = idle_at or now()
+            if self.sampler.busy() < 15 or now() - idle_at > 15e9:
+                timed_out = False
+                break
+        ms = lambda t: None if t is None else round((t - t0) / 1e6, 1)
+        rows_at = None
+        if st["s2c_first"]:
+            rows_at = next((t for t, c in ev if t >= st["s2c_first"] and c.sum() >= TILES * 0.01), None)
+        g = np.diff(self.screen.grabs[grabs:]) / 1e6
+        # "Final" is the last substantial paint (1% of the window). A status icon or a fading scrollbar two seconds later
+        # is not the result arriving, so it only counts towards quiet_ms. Tiny results fall back to any paint.
+        big = [t for t, c in ev if c.sum() >= TILES * 0.01]
+        any_paint = ev[-1][0] if ev else None
+        last_paint = big[-1] if big else any_paint
+        out = {
+            "first_paint_ms": ms(ev[0][0]) if ev else None,
+            "first_rows_ms": ms(rows_at),
+            "first_byte_ms": ms(st["s2c_first"]), "last_byte_ms": ms(st["s2c_last"]),
+            "final_ms": None if timed_out else ms(max(last_paint or t0, st["s2c_last"] or t0)),
+            "quiet_ms": None if timed_out else ms(max(any_paint or t0, st["s2c_last"] or t0)),
+            "timed_out": timed_out, "wire_mb": round(st["s2c_bytes"] / 1e6, 3),
+            "capture_ms": round(float(np.median(g)), 1) if len(g) else None,
+            **self.sampler.window(t0, now()),
+        }
+        if not ev and not timed_out:
+            out["no_visible_change"] = True
+        return out
+
+    def shot(self, path):
+        """Proof of what was on screen. Saved with the results so anyone can check a number."""
+        import mss
+        import mss.tools
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with mss.mss() as s:
+            i = s.grab({"left": 0, "top": 0, "width": WIDTH, "height": HEIGHT})
+            mss.tools.to_png(i.rgb, i.size, output=str(path))
+
+
+def browser():
+    if os.environ.get("BENCH_BROWSER"):
+        return os.environ["BENCH_BROWSER"]
+    names = {"linux": ["chromium", "google-chrome", "chromium-browser"],
+             "windows": [r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+                         r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
+                         r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"],
+             "macos": ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"]}[OS]
+    for n in names:
+        if shutil.which(n):
+            return shutil.which(n)
+    raise ToolFailed("web tools need Chrome or Chromium; set BENCH_BROWSER to its path")
+
+
+def terminal():
+    """Terminal tools run full screen in one fixed terminal per platform."""
+    if OS == "linux":
+        return ["xterm", "-fullscreen", "-fa", "DejaVu Sans Mono", "-fs", "10", "-bg", "black", "-fg", "white", "-xrm",
+                "XTerm*selectToClipboard: true", "-xrm", "XTerm*metaSendsEscape: true", "-e"]
+    if OS == "windows":
+        return ["conhost.exe"]
+    raise ToolFailed("terminal tools have no macOS launcher yet")
+
+

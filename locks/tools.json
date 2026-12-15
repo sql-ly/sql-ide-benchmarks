@@ -1,0 +1,989 @@
+{
+ "adminer": {
+  "linux-arm64": {
+   "name": "adminer-6.3.2.php",
+   "sha256": "ce483970a327d069b1e07e979b1e5fe201f5ba831a6f133b16edb8e404fc8ee3",
+   "url": "https://github.com/vrana/adminer/releases/download/v6.3.2/adminer-6.3.2.php",
+   "version": "6.3.2"
+  },
+  "linux-x64": {
+   "name": "adminer-6.3.2.php",
+   "sha256": "ce483970a327d069b1e07e979b1e5fe201f5ba831a6f133b16edb8e404fc8ee3",
+   "url": "https://github.com/vrana/adminer/releases/download/v6.3.2/adminer-6.3.2.php",
+   "version": "6.3.2"
+  },
+  "macos-arm64": {
+   "name": "adminer-6.3.2.php",
+   "sha256": "ce483970a327d069b1e07e979b1e5fe201f5ba831a6f133b16edb8e404fc8ee3",
+   "url": "https://github.com/vrana/adminer/releases/download/v6.3.2/adminer-6.3.2.php",
+   "version": "6.3.2"
+  },
+  "macos-x64": {
+   "name": "adminer-6.3.2.php",
+   "sha256": "ce483970a327d069b1e07e979b1e5fe201f5ba831a6f133b16edb8e404fc8ee3",
+   "url": "https://github.com/vrana/adminer/releases/download/v6.3.2/adminer-6.3.2.php",
+   "version": "6.3.2"
+  },
+  "windows-x64": {
+   "name": "adminer-6.3.2.php",
+   "sha256": "ce483970a327d069b1e07e979b1e5fe201f5ba831a6f133b16edb8e404fc8ee3",
+   "url": "https://github.com/vrana/adminer/releases/download/v6.3.2/adminer-6.3.2.php",
+   "version": "6.3.2"
+  }
+ },
+ "antares": {
+  "linux-arm64": {
+   "name": "Antares-1.0.0-linux_arm64.AppImage",
+   "sha256": "f0181dc4026c66e81311670aae93b8ebb1d5b9335a295054c7de002476aa960a",
+   "url": "https://github.com/antares-sql/antares/releases/download/v1.0.0/Antares-1.0.0-linux_arm64.AppImage",
+   "version": "1.0.0"
+  },
+  "linux-x64": {
+   "name": "Antares-1.0.0-linux_x86_64.AppImage",
+   "sha256": "b230d13ca5cc560150835d16ee7cf2e70dca992ff43286a87b8c53c33d29c917",
+   "url": "https://github.com/antares-sql/antares/releases/download/v1.0.0/Antares-1.0.0-linux_x86_64.AppImage",
+   "version": "1.0.0"
+  },
+  "macos-arm64": {
+   "name": "Antares-1.0.0-mac_arm64.zip",
+   "sha256": "3b4d63bf39e22ff856a7bf5b4daf4076786adbde2a0b2f5010a80e009ae9279f",
+   "url": "https://github.com/antares-sql/antares/releases/download/v1.0.0/Antares-1.0.0-mac_arm64.zip",
+   "version": "1.0.0"
+  },
+  "macos-x64": {
+   "name": "Antares-1.0.0-mac_x64.zip",
+   "sha256": "69cc0731258e61301ac66714f0d516dbb05c10e7527a9bbe35c975a1404bb360",
+   "url": "https://github.com/antares-sql/antares/releases/download/v1.0.0/Antares-1.0.0-mac_x64.zip",
+   "version": "1.0.0"
+  },
+  "windows-x64": {
+   "name": "Antares-1.0.0-portable.exe",
+   "sha256": "dea79d1ea94a838207c0ee4899eae37f091a6250e53b86e6de77118c6ca991a3",
+   "url": "https://github.com/antares-sql/antares/releases/download/v1.0.0/Antares-1.0.0-portable.exe",
+   "version": "1.0.0"
+  }
+ },
+ "azure-data-studio": {
+  "macos-arm64": {
+   "ref": "azure-data-studio",
+   "via": "brew"
+  },
+  "macos-x64": {
+   "ref": "azure-data-studio",
+   "via": "brew"
+  },
+  "windows-x64": {
+   "ref": "Microsoft.Azure.DataStudio",
+   "via": "winget"
+  }
+ },
+ "beekeeper": {
+  "linux-arm64": {
+   "name": "Beekeeper-Studio-6.3.5-arm64.AppImage",
+   "sha256": "a9d77a9ad824a6f1f9a9cd263a78f4094e1f2aab254d63a494af790dfd01ab8f",
+   "url": "https://github.com/beekeeper-studio/beekeeper-studio/releases/download/v6.3.5/Beekeeper-Studio-6.3.5-arm64.AppImage",
+   "version": "6.3.5"
+  },
+  "linux-x64": {
+   "name": "Beekeeper-Studio-6.3.5.AppImage",
+   "sha256": "89ddb6e274e04432a33341e7db0e5e81cecef4a387cffd9f32c4a44e6c3c4985",
+   "url": "https://github.com/beekeeper-studio/beekeeper-studio/releases/download/v6.3.5/Beekeeper-Studio-6.3.5.AppImage",
+   "version": "6.3.5"
+  },
+  "macos-arm64": {
+   "name": "Beekeeper-Studio-6.3.5-arm64-mac.zip",
+   "sha256": "962c532a87bd9c160f6529650dcff4cece54acbdec460abb68a9ecf8ec4651b1",
+   "url": "https://github.com/beekeeper-studio/beekeeper-studio/releases/download/v6.3.5/Beekeeper-Studio-6.3.5-arm64-mac.zip",
+   "version": "6.3.5"
+  },
+  "macos-x64": {
+   "name": "Beekeeper-Studio-6.3.5-mac.zip",
+   "sha256": "88f1d9090399ed62ed1d390939ef15f22b5623521a60c5e358ab856f315b75a7",
+   "url": "https://github.com/beekeeper-studio/beekeeper-studio/releases/download/v6.3.5/Beekeeper-Studio-6.3.5-mac.zip",
+   "version": "6.3.5"
+  },
+  "windows-x64": {
+   "name": "Beekeeper-Studio-6.3.5-portable.exe",
+   "sha256": "b4eb65915f3a83682f45c6b8c1d437af3838d41d8f559168815007048af6a883",
+   "url": "https://github.com/beekeeper-studio/beekeeper-studio/releases/download/v6.3.5/Beekeeper-Studio-6.3.5-portable.exe",
+   "version": "6.3.5"
+  }
+ },
+ "chat2db": {
+  "linux-arm64": {
+   "name": "Chat2DB-Community-5.3.9-beta.2-arm64.AppImage",
+   "sha256": "32b100e87e2f224f64fdf0f35980012fccc179586577cf81cea0a2949b60fa9b",
+   "url": "https://github.com/OtterMind/Chat2DB/releases/download/v5.3.9-beta.2/Chat2DB-Community-5.3.9-beta.2-arm64.AppImage",
+   "version": "5.3.9-beta.2"
+  },
+  "linux-x64": {
+   "name": "Chat2DB-Community-5.3.9-beta.2-x86_64.AppImage",
+   "sha256": "69ef64760aaf8621f9c915ab52aaf22fbd4439bd4e3f7d0d177888564d5ddf6f",
+   "url": "https://github.com/OtterMind/Chat2DB/releases/download/v5.3.9-beta.2/Chat2DB-Community-5.3.9-beta.2-x86_64.AppImage",
+   "version": "5.3.9-beta.2"
+  },
+  "macos-arm64": {
+   "name": "Chat2DB-Community-5.3.9-beta.2-arm64.dmg",
+   "sha256": "71ee318b532ceb025058e292e40d48a3f4b3de80c3175419937dc0b26b7949ce",
+   "url": "https://github.com/OtterMind/Chat2DB/releases/download/v5.3.9-beta.2/Chat2DB-Community-5.3.9-beta.2-arm64.dmg",
+   "version": "5.3.9-beta.2"
+  },
+  "macos-x64": {
+   "name": "Chat2DB-Community-5.3.9-beta.2-x64.dmg",
+   "sha256": "c353ead08d33b65225b0dfabf1f3d8f3216ac01f14d07f0f2b38e3ffb9c489c0",
+   "url": "https://github.com/OtterMind/Chat2DB/releases/download/v5.3.9-beta.2/Chat2DB-Community-5.3.9-beta.2-x64.dmg",
+   "version": "5.3.9-beta.2"
+  },
+  "windows-x64": {
+   "name": "Chat2DB-Community-5.3.9-beta.2.msi",
+   "sha256": "81ab6673b91af367be8fb9962e8de1a8b588a4423c3a6d17183fd5bbc4e2d3fc",
+   "url": "https://github.com/OtterMind/Chat2DB/releases/download/v5.3.9-beta.2/Chat2DB-Community-5.3.9-beta.2.msi",
+   "version": "5.3.9-beta.2"
+  }
+ },
+ "datagrip": {
+  "linux-arm64": {
+   "name": "datagrip-2026.3.1-aarch64.tar.gz",
+   "sha256": "d1166703a8b0adbf518a4244c1303f13e662e6dcb721b6c4317763d61b49552c",
+   "url": "https://download.jetbrains.com/datagrip/datagrip-2026.3.1-aarch64.tar.gz",
+   "version": "2026.3.1"
+  },
+  "linux-x64": {
+   "name": "datagrip-2026.3.1.tar.gz",
+   "sha256": "84ec5c6425f6e860294f278c6409b0aad3abb190d1ab563b0c5a83b999983c27",
+   "url": "https://download.jetbrains.com/datagrip/datagrip-2026.3.1.tar.gz",
+   "version": "2026.3.1"
+  },
+  "macos-arm64": {
+   "name": "datagrip-2026.3.1-aarch64.dmg",
+   "sha256": "7daf495068c745d423df5f55da69ed8b19734d7ea9b6b32e4b4b51b8e785fc53",
+   "url": "https://download.jetbrains.com/datagrip/datagrip-2026.3.1-aarch64.dmg",
+   "version": "2026.3.1"
+  },
+  "macos-x64": {
+   "name": "datagrip-2026.3.1.dmg",
+   "sha256": "082f2558f831ec18af5f9eb7d9c0eb9aca04312402df5dc84fe14207e423e95d",
+   "url": "https://download.jetbrains.com/datagrip/datagrip-2026.3.1.dmg",
+   "version": "2026.3.1"
+  },
+  "windows-x64": {
+   "name": "datagrip-2026.3.1.win.zip",
+   "sha256": "c295b45d759552cd0c20d62ddada78cb2c944de4a69c50c463dfdc258ce36037",
+   "url": "https://download.jetbrains.com/datagrip/datagrip-2026.3.1.win.zip",
+   "version": "2026.3.1"
+  }
+ },
+ "datazen": {
+  "linux-arm64": {
+   "name": "DataZen-0.3.0-linux-x64.deb",
+   "sha256": "dc4d39a7e69d591aefea3f0697aa8c1df1f9759e3db952e9620aa473a26b8e5e",
+   "url": "https://github.com/flyxl/datazen/releases/download/v0.3.0/DataZen-0.3.0-linux-x64.deb",
+   "version": "0.3.0"
+  },
+  "linux-x64": {
+   "name": "DataZen-0.3.0-linux-x64.deb",
+   "sha256": "dc4d39a7e69d591aefea3f0697aa8c1df1f9759e3db952e9620aa473a26b8e5e",
+   "url": "https://github.com/flyxl/datazen/releases/download/v0.3.0/DataZen-0.3.0-linux-x64.deb",
+   "version": "0.3.0"
+  },
+  "macos-arm64": {
+   "name": "DataZen-0.3.0-macos-arm64.dmg",
+   "sha256": "6cf7d5d80a408ccc132ca2d3c4a85be22a8a8bb182e1de3c898226d37367b8fa",
+   "url": "https://github.com/flyxl/datazen/releases/download/v0.3.0/DataZen-0.3.0-macos-arm64.dmg",
+   "version": "0.3.0"
+  },
+  "macos-x64": {
+   "name": "DataZen-0.3.0-macos-x64.dmg",
+   "sha256": "f43edfbf2f645d27112adff62b25d691e4488b7669cd61d2a6a01ee2b58f1460",
+   "url": "https://github.com/flyxl/datazen/releases/download/v0.3.0/DataZen-0.3.0-macos-x64.dmg",
+   "version": "0.3.0"
+  },
+  "windows-x64": {
+   "name": "DataZen-0.3.0-windows-x64-portable.zip",
+   "sha256": "edf4689d71b4aec71e681cdc0954c909f24637b0d9829a7d9ba58c8c24b858fe",
+   "url": "https://github.com/flyxl/datazen/releases/download/v0.3.0/DataZen-0.3.0-windows-x64-portable.zip",
+   "version": "0.3.0"
+  }
+ },
+ "db-pro": {
+  "macos-arm64": {
+   "ref": "db-pro",
+   "via": "brew"
+  },
+  "macos-x64": {
+   "ref": "db-pro",
+   "via": "brew"
+  }
+ },
+ "dbdelve": {
+  "linux-arm64": {
+   "name": "dbdelve-0.8.1-linux-aarch64.tar.gz",
+   "sha256": "a0e0ddab451d3e5b334535a673f76714ec19665a42c09200dc482d8c2da088cb",
+   "url": "https://github.com/ShayanAbbas1/dbdelve/releases/download/v0.8.1/dbdelve-0.8.1-linux-aarch64.tar.gz",
+   "version": "0.8.1"
+  },
+  "linux-x64": {
+   "name": "dbdelve-0.8.1-linux-x86_64.tar.gz",
+   "sha256": "1f83a80a94454df631fec65bdf6fc17e4dc0bf9e93be78552a95ec4eca7b536d",
+   "url": "https://github.com/ShayanAbbas1/dbdelve/releases/download/v0.8.1/dbdelve-0.8.1-linux-x86_64.tar.gz",
+   "version": "0.8.1"
+  },
+  "macos-arm64": {
+   "name": "DBDelve-0.8.1.dmg",
+   "sha256": "f77b2ecf606a872d0a96ed9d2a297e6d206b07ef4af79a123386e7faeb922ae6",
+   "url": "https://github.com/ShayanAbbas1/dbdelve/releases/download/v0.8.1/DBDelve-0.8.1.dmg",
+   "version": "0.8.1"
+  },
+  "macos-x64": {
+   "name": "DBDelve-0.8.1.dmg",
+   "sha256": "f77b2ecf606a872d0a96ed9d2a297e6d206b07ef4af79a123386e7faeb922ae6",
+   "url": "https://github.com/ShayanAbbas1/dbdelve/releases/download/v0.8.1/DBDelve-0.8.1.dmg",
+   "version": "0.8.1"
+  },
+  "windows-x64": {
+   "name": "dbdelve-0.8.1-windows-x86_64.zip",
+   "sha256": "83031ca87d670140d4609c0d0fbb4dd2b039fbd28b4529ceb959490c789a0933",
+   "url": "https://github.com/ShayanAbbas1/dbdelve/releases/download/v0.8.1/dbdelve-0.8.1-windows-x86_64.zip",
+   "version": "0.8.1"
+  }
+ },
+ "dbeaver": {
+  "linux-arm64": {
+   "name": "dbeaver-ce-26.3.0-linux-aarch64.tar.gz",
+   "sha256": "2141c907f7d43f402370ef7ac07fea8e88c7d05f8e533cb3e508a90d956c083f",
+   "url": "https://github.com/dbeaver/dbeaver/releases/download/26.3.0/dbeaver-ce-26.3.0-linux-aarch64.tar.gz",
+   "version": "26.3.0"
+  },
+  "linux-x64": {
+   "name": "dbeaver-ce-26.3.0-linux-x86_64.tar.gz",
+   "sha256": "3d0653a4afbf0ffc7e7927ea793f1a59afb245c48702b5db757b83fd963a02d5",
+   "url": "https://github.com/dbeaver/dbeaver/releases/download/26.3.0/dbeaver-ce-26.3.0-linux-x86_64.tar.gz",
+   "version": "26.3.0"
+  },
+  "macos-arm64": {
+   "name": "dbeaver-ce-26.3.0-macos-aarch64.dmg",
+   "sha256": "039e17ab96283211c8a649da4612036f305fe51978c84e4f7bf171cc95ec7eda",
+   "url": "https://github.com/dbeaver/dbeaver/releases/download/26.3.0/dbeaver-ce-26.3.0-macos-aarch64.dmg",
+   "version": "26.3.0"
+  },
+  "macos-x64": {
+   "name": "dbeaver-ce-26.3.0-macos-x86_64.dmg",
+   "sha256": "50482819bc13f917c248f415d63c0a9731e85bff05c5e10b48803ff9149dc5dc",
+   "url": "https://github.com/dbeaver/dbeaver/releases/download/26.3.0/dbeaver-ce-26.3.0-macos-x86_64.dmg",
+   "version": "26.3.0"
+  },
+  "windows-x64": {
+   "name": "dbeaver-ce-26.3.0-windows-x86_64.zip",
+   "sha256": "ae9001ee2fc8a7caf37a505289b39c38d0603c5563376acc366c4d723a293797",
+   "url": "https://github.com/dbeaver/dbeaver/releases/download/26.3.0/dbeaver-ce-26.3.0-windows-x86_64.zip",
+   "version": "26.3.0"
+  }
+ },
+ "dbgate": {
+  "linux-arm64": {
+   "name": "dbgate-7.3.7-linux_arm64.AppImage",
+   "sha256": "edc376ac74a2b289593516d9d0cc81f8884668f10d7743f24f025ef9fb334d3d",
+   "url": "https://github.com/dbgate/dbgate/releases/download/v7.3.7/dbgate-7.3.7-linux_arm64.AppImage",
+   "version": "7.3.7"
+  },
+  "linux-x64": {
+   "name": "dbgate-7.3.7-linux_x86_64.AppImage",
+   "sha256": "ff806488ab6df4f9daecba35bc098591a6f1b549a420d692bfa7e2888aca8eda",
+   "url": "https://github.com/dbgate/dbgate/releases/download/v7.3.7/dbgate-7.3.7-linux_x86_64.AppImage",
+   "version": "7.3.7"
+  },
+  "macos-arm64": {
+   "name": "dbgate-7.3.7-mac_arm64.zip",
+   "sha256": "70dc7d422f622c2e55f1ea73eab699dae81ba93512e9b0fedcaa59942695ebfc",
+   "url": "https://github.com/dbgate/dbgate/releases/download/v7.3.7/dbgate-7.3.7-mac_arm64.zip",
+   "version": "7.3.7"
+  },
+  "macos-x64": {
+   "name": "dbgate-7.3.7-mac_x64.zip",
+   "sha256": "9fc5056e9db8a8ea1efe87854ef92c86663cbd5dde05f3859cc10f54ba921099",
+   "url": "https://github.com/dbgate/dbgate/releases/download/v7.3.7/dbgate-7.3.7-mac_x64.zip",
+   "version": "7.3.7"
+  },
+  "windows-x64": {
+   "name": "dbgate-7.3.7-win_x64.zip",
+   "sha256": "0ce71a84b2b8fcf9e48f0f4885cdf402886d9d9efd0644cfb4b04373a848ead1",
+   "url": "https://github.com/dbgate/dbgate/releases/download/v7.3.7/dbgate-7.3.7-win_x64.zip",
+   "version": "7.3.7"
+  }
+ },
+ "dbine": {
+  "linux-arm64": {
+   "name": "DBine_1.9.0_amd64.deb",
+   "sha256": "ae6815b98c889ec1c4275eed4b03d0ad1af27d719aeb8ced231bcac14e7debf8",
+   "url": "https://github.com/addlayer-io/dbine/releases/download/v1.9.0/DBine_1.9.0_amd64.deb",
+   "version": "1.9.0"
+  },
+  "linux-x64": {
+   "name": "DBine_1.9.0_amd64.deb",
+   "sha256": "ae6815b98c889ec1c4275eed4b03d0ad1af27d719aeb8ced231bcac14e7debf8",
+   "url": "https://github.com/addlayer-io/dbine/releases/download/v1.9.0/DBine_1.9.0_amd64.deb",
+   "version": "1.9.0"
+  },
+  "macos-arm64": {
+   "name": "DBine_1.9.0_aarch64.dmg",
+   "sha256": "935c6fcc435f1a8060b5043e9163cab43bb9d0a5be6d0c0da9340afcccbe997b",
+   "url": "https://github.com/addlayer-io/dbine/releases/download/v1.9.0/DBine_1.9.0_aarch64.dmg",
+   "version": "1.9.0"
+  },
+  "macos-x64": {
+   "name": "DBine_1.9.0_x64.dmg",
+   "sha256": "7e42c464d0ad678ed5e52ca1b6820e0a375c783c7adad24c3d0f6a6ae432ebd7",
+   "url": "https://github.com/addlayer-io/dbine/releases/download/v1.9.0/DBine_1.9.0_x64.dmg",
+   "version": "1.9.0"
+  },
+  "windows-x64": {
+   "ref": "AddLayer.DBine",
+   "via": "winget"
+  }
+ },
+ "dbschema": {
+  "linux-arm64": {
+   "name": "dbschema_linux_10_7_0.tar.gz",
+   "sha256": "d020a9bb75eaa998c63dc903a0defd9adba5cada21bc8acfcb10046e27b51a12",
+   "url": "https://dbschema.com/download/dbschema_linux_10_7_0.tar.gz",
+   "version": "10.7.0"
+  },
+  "linux-x64": {
+   "name": "dbschema_linux_10_7_0.tar.gz",
+   "sha256": "d020a9bb75eaa998c63dc903a0defd9adba5cada21bc8acfcb10046e27b51a12",
+   "url": "https://dbschema.com/download/dbschema_linux_10_7_0.tar.gz",
+   "version": "10.7.0"
+  },
+  "macos-arm64": {
+   "name": "dbschema_macos_10_7_0.dmg",
+   "sha256": "54f977e9d957fc897670d856ea9688937f524de1668b5afb10fe44c54e611378",
+   "url": "https://dbschema.com/download/dbschema_macos_10_7_0.dmg",
+   "version": "10.7.0"
+  },
+  "macos-x64": {
+   "name": "dbschema_macos_10_7_0.dmg",
+   "sha256": "54f977e9d957fc897670d856ea9688937f524de1668b5afb10fe44c54e611378",
+   "url": "https://dbschema.com/download/dbschema_macos_10_7_0.dmg",
+   "version": "10.7.0"
+  },
+  "windows-x64": {
+   "name": "dbschema_windows_10_7_0.zip",
+   "sha256": "0a13def459721b39065d3338a699b86887641ba101cc16c5248e8d271ac7d033",
+   "url": "https://dbschema.com/download/dbschema_windows_10_7_0.zip",
+   "version": "10.7.0"
+  }
+ },
+ "dbvisualizer": {
+  "linux-arm64": {
+   "name": "dbvis_linux_26_3_1.tar.gz",
+   "sha256": "1ad019a10118531015c7a9889024a4d8dba16e8a3b5f6d5d45b2495dd1449a89",
+   "url": "https://www.dbvis.com/product_download/dbvis-26.3.1/media/dbvis_linux_26_3_1.tar.gz",
+   "version": "26.3.1"
+  },
+  "linux-x64": {
+   "name": "dbvis_linux_26_3_1.tar.gz",
+   "sha256": "1ad019a10118531015c7a9889024a4d8dba16e8a3b5f6d5d45b2495dd1449a89",
+   "url": "https://www.dbvis.com/product_download/dbvis-26.3.1/media/dbvis_linux_26_3_1.tar.gz",
+   "version": "26.3.1"
+  },
+  "macos-arm64": {
+   "ref": "dbvisualizer",
+   "via": "brew"
+  },
+  "macos-x64": {
+   "ref": "dbvisualizer",
+   "via": "brew"
+  },
+  "windows-x64": {
+   "ref": "DBVis.DBVisualizer",
+   "via": "winget"
+  }
+ },
+ "dbx": {
+  "linux-arm64": {
+   "name": "DBX_0.6.81-beta.20261214.1_amd64.deb",
+   "sha256": "597b28d3b4fbc8f923cead1251d8e5d295ce2633046b9bb38eac0ea3740f479b",
+   "url": "https://github.com/t8y2/dbx/releases/download/v0.6.81/DBX_0.6.81-beta.20261214.1_amd64.deb",
+   "version": "0.6.81"
+  },
+  "linux-x64": {
+   "name": "DBX_0.6.81-beta.20261214.1_amd64.deb",
+   "sha256": "597b28d3b4fbc8f923cead1251d8e5d295ce2633046b9bb38eac0ea3740f479b",
+   "url": "https://github.com/t8y2/dbx/releases/download/v0.6.81/DBX_0.6.81-beta.20261214.1_amd64.deb",
+   "version": "0.6.81"
+  },
+  "macos-arm64": {
+   "ref": "dbx",
+   "via": "brew"
+  },
+  "macos-x64": {
+   "ref": "dbx",
+   "via": "brew"
+  },
+  "windows-x64": {
+   "ref": "t8y2.DBX",
+   "via": "winget"
+  }
+ },
+ "gridex": {
+  "macos-arm64": {
+   "name": "Gridex-0.0.19-universal.dmg",
+   "sha256": "6f35cfd449e783693e5028179492d6bdd68bb3af679248eb0bf8c62837df0593",
+   "url": "https://github.com/gridex/gridex/releases/download/v0.0.19/Gridex-0.0.19-universal.dmg",
+   "version": "0.0.19"
+  },
+  "macos-x64": {
+   "name": "Gridex-0.0.19-universal.dmg",
+   "sha256": "6f35cfd449e783693e5028179492d6bdd68bb3af679248eb0bf8c62837df0593",
+   "url": "https://github.com/gridex/gridex/releases/download/v0.0.19/Gridex-0.0.19-universal.dmg",
+   "version": "0.0.19"
+  }
+ },
+ "harlequin": {
+  "linux-arm64": {
+   "ref": [
+    "harlequin==2.18.0",
+    "harlequin-postgres==1.6.0"
+   ],
+   "via": "pip"
+  },
+  "linux-x64": {
+   "ref": [
+    "harlequin==2.18.0",
+    "harlequin-postgres==1.6.0"
+   ],
+   "via": "pip"
+  },
+  "macos-arm64": {
+   "ref": [
+    "harlequin==2.18.0",
+    "harlequin-postgres==1.6.0"
+   ],
+   "via": "pip"
+  },
+  "macos-x64": {
+   "ref": [
+    "harlequin==2.18.0",
+    "harlequin-postgres==1.6.0"
+   ],
+   "via": "pip"
+  },
+  "windows-x64": {
+   "ref": [
+    "harlequin==2.18.0",
+    "harlequin-postgres==1.6.0"
+   ],
+   "via": "pip"
+  }
+ },
+ "heidisql": {
+  "linux-arm64": {
+   "name": "build-qt6-v12.23.tgz",
+   "sha256": "010f16b3297983d95b533900f4e720295a2162ad1dc3ed7b81f6d5f7a4fff369",
+   "url": "https://github.com/HeidiSQL/HeidiSQL/releases/download/v12.23/build-qt6-v12.23.tgz",
+   "version": "12.23"
+  },
+  "linux-x64": {
+   "name": "build-qt6-v12.23.tgz",
+   "sha256": "010f16b3297983d95b533900f4e720295a2162ad1dc3ed7b81f6d5f7a4fff369",
+   "url": "https://github.com/HeidiSQL/HeidiSQL/releases/download/v12.23/build-qt6-v12.23.tgz",
+   "version": "12.23"
+  },
+  "macos-arm64": {
+   "name": "heidisql_12.23_macos_app.zip",
+   "sha256": "ed80ff307b18c1b272efb7cf1d654da41be439630be87611f9ce562f2fa9df2d",
+   "url": "https://github.com/HeidiSQL/HeidiSQL/releases/download/v12.23/heidisql_12.23_macos_app.zip",
+   "version": "12.23"
+  },
+  "macos-x64": {
+   "name": "heidisql_12.23_macos_app.zip",
+   "sha256": "ed80ff307b18c1b272efb7cf1d654da41be439630be87611f9ce562f2fa9df2d",
+   "url": "https://github.com/HeidiSQL/HeidiSQL/releases/download/v12.23/heidisql_12.23_macos_app.zip",
+   "version": "12.23"
+  },
+  "windows-x64": {
+   "name": "HeidiSQL_12.23_64_Portable.zip",
+   "sha256": "15f4967e4db2bfdc35542fb60e65b9766e588097b800776476755752363f413e",
+   "url": "https://github.com/HeidiSQL/HeidiSQL/releases/download/v12.23/HeidiSQL_12.23_64_Portable.zip",
+   "version": "12.23"
+  }
+ },
+ "klyndb": {
+  "macos-arm64": {
+   "name": "klyndb-0.1.0-macos-arm64.app.zip",
+   "sha256": "bb56d756809b9725d3b77411b31582771463c151f2ac80426280b08165a5d911",
+   "url": "https://github.com/OthmaneBlial/klyndb/releases/download/v0.1.0-preview.2/klyndb-0.1.0-macos-arm64.app.zip",
+   "version": "0.1.0-preview.2"
+  },
+  "macos-x64": {
+   "name": "klyndb-0.1.0-macos-arm64.app.zip",
+   "sha256": "bb56d756809b9725d3b77411b31582771463c151f2ac80426280b08165a5d911",
+   "url": "https://github.com/OthmaneBlial/klyndb/releases/download/v0.1.0-preview.2/klyndb-0.1.0-macos-arm64.app.zip",
+   "version": "0.1.0-preview.2"
+  }
+ },
+ "lazysql": {
+  "linux-arm64": {
+   "name": "lazysql_Linux_arm64.tar.gz",
+   "sha256": "2157e58f107bd9c250ad4d106e31d3f3484cfd93280b1c59f25a2dd0965e9128",
+   "url": "https://github.com/jorgerojas26/lazysql/releases/download/v0.7.0/lazysql_Linux_arm64.tar.gz",
+   "version": "0.7.0"
+  },
+  "linux-x64": {
+   "name": "lazysql_Linux_x86_64.tar.gz",
+   "sha256": "ebc3edeb848c7e557f88177cf6b2ca7e492ef158e2aa1dce18eb137d1d0726fc",
+   "url": "https://github.com/jorgerojas26/lazysql/releases/download/v0.7.0/lazysql_Linux_x86_64.tar.gz",
+   "version": "0.7.0"
+  },
+  "macos-arm64": {
+   "name": "lazysql_Darwin_arm64.tar.gz",
+   "sha256": "b6e6ac70d67f737cb8cf8e88a076e697f0b171518adc31d9c88f4e06856c81a1",
+   "url": "https://github.com/jorgerojas26/lazysql/releases/download/v0.7.0/lazysql_Darwin_arm64.tar.gz",
+   "version": "0.7.0"
+  },
+  "macos-x64": {
+   "name": "lazysql_Darwin_x86_64.tar.gz",
+   "sha256": "9a070da390bc024ee9da14435ef3801ef7fd25c6387458fea9a3d0f549ad46b4",
+   "url": "https://github.com/jorgerojas26/lazysql/releases/download/v0.7.0/lazysql_Darwin_x86_64.tar.gz",
+   "version": "0.7.0"
+  },
+  "windows-x64": {
+   "name": "lazysql_Windows_x86_64.zip",
+   "sha256": "f005142f0f9b4a6ee8f8752df7ef349bd5541f991d162934b242a56a487bf363",
+   "url": "https://github.com/jorgerojas26/lazysql/releases/download/v0.7.0/lazysql_Windows_x86_64.zip",
+   "version": "0.7.0"
+  }
+ },
+ "libredb": {
+  "linux-arm64": {
+   "name": "libredb-studio-standalone-2.0.0-linux-arm64.tar.gz",
+   "sha256": "65f91d8edcd0da3b91e44be876bb16ea5cac0bdd61609a3c1a5a790a4b4d48fe",
+   "url": "https://github.com/libredb/libredb-studio/releases/download/2.0.0/libredb-studio-standalone-2.0.0-linux-arm64.tar.gz",
+   "version": "2.0.0"
+  },
+  "linux-x64": {
+   "name": "libredb-studio-standalone-2.0.0-linux-x64.tar.gz",
+   "sha256": "e8481d540fe82165e4ae86112f999ac8b693816415e68e5ea9c808fe7e1f59a3",
+   "url": "https://github.com/libredb/libredb-studio/releases/download/2.0.0/libredb-studio-standalone-2.0.0-linux-x64.tar.gz",
+   "version": "2.0.0"
+  },
+  "macos-arm64": {
+   "name": "libredb-studio-standalone-2.0.0-darwin-arm64.tar.gz",
+   "sha256": "b24450f66c34d446cab8eedfee4cd36aacb59ec5ae55d5ad1203e985574e801e",
+   "url": "https://github.com/libredb/libredb-studio/releases/download/2.0.0/libredb-studio-standalone-2.0.0-darwin-arm64.tar.gz",
+   "version": "2.0.0"
+  },
+  "macos-x64": {
+   "name": "libredb-studio-standalone-2.0.0-darwin-x64.tar.gz",
+   "sha256": "c27d16ea3a74be68f74cac73f0ffa6768a7bb536469e9d4ce97117ff38471c0b",
+   "url": "https://github.com/libredb/libredb-studio/releases/download/2.0.0/libredb-studio-standalone-2.0.0-darwin-x64.tar.gz",
+   "version": "2.0.0"
+  },
+  "windows-x64": {
+   "name": "libredb-studio-standalone-2.0.0-win32-x64.zip",
+   "sha256": "046d817d93442bb4ad09231c2c798b8becbb60703ce7c8223dacbd8fd2e7037f",
+   "url": "https://github.com/libredb/libredb-studio/releases/download/2.0.0/libredb-studio-standalone-2.0.0-win32-x64.zip",
+   "version": "2.0.0"
+  }
+ },
+ "mysql-workbench": {
+  "macos-arm64": {
+   "ref": "mysqlworkbench",
+   "via": "brew"
+  },
+  "macos-x64": {
+   "ref": "mysqlworkbench",
+   "via": "brew"
+  },
+  "windows-x64": {
+   "ref": "Oracle.MySQLWorkbench",
+   "via": "winget"
+  }
+ },
+ "navicat": {
+  "windows-x64": {
+   "ref": "PremiumSoft.NavicatPremiumLite",
+   "via": "winget"
+  }
+ },
+ "pgadmin": {
+  "linux-arm64": {
+   "ref": [
+    "pgadmin4==9.19"
+   ],
+   "via": "pip"
+  },
+  "linux-x64": {
+   "ref": [
+    "pgadmin4==9.19"
+   ],
+   "via": "pip"
+  },
+  "macos-arm64": {
+   "ref": "pgadmin4",
+   "via": "brew"
+  },
+  "macos-x64": {
+   "ref": "pgadmin4",
+   "via": "brew"
+  },
+  "windows-x64": {
+   "ref": "PostgreSQL.pgAdmin",
+   "via": "winget"
+  }
+ },
+ "postico": {
+  "macos-arm64": {
+   "ref": "postico",
+   "via": "brew"
+  },
+  "macos-x64": {
+   "ref": "postico",
+   "via": "brew"
+  }
+ },
+ "querious": {
+  "macos-arm64": {
+   "ref": "querious",
+   "via": "brew"
+  },
+  "macos-x64": {
+   "ref": "querious",
+   "via": "brew"
+  }
+ },
+ "rainfrog": {
+  "linux-arm64": {
+   "name": "rainfrog-v0.4.7-aarch64-unknown-linux-gnu.tar.gz",
+   "sha256": "468f5195e4bea38e4e826020089f9dbd85aa5d4fd766fb3c71ed99a4a4104c80",
+   "url": "https://github.com/achristmascarl/rainfrog/releases/download/v0.4.7/rainfrog-v0.4.7-aarch64-unknown-linux-gnu.tar.gz",
+   "version": "0.4.7"
+  },
+  "linux-x64": {
+   "name": "rainfrog-v0.4.7-x86_64-unknown-linux-gnu.tar.gz",
+   "sha256": "c46d24bc075d640a3d09ca5f8b2939247df73f61081bfe04e998290d1f238c10",
+   "url": "https://github.com/achristmascarl/rainfrog/releases/download/v0.4.7/rainfrog-v0.4.7-x86_64-unknown-linux-gnu.tar.gz",
+   "version": "0.4.7"
+  },
+  "macos-arm64": {
+   "name": "rainfrog-v0.4.7-aarch64-apple-darwin.tar.gz",
+   "sha256": "09ceaa811d99eafb449d7d4aac4d21a50403c275138add1a8259215f73be6352",
+   "url": "https://github.com/achristmascarl/rainfrog/releases/download/v0.4.7/rainfrog-v0.4.7-aarch64-apple-darwin.tar.gz",
+   "version": "0.4.7"
+  },
+  "macos-x64": {
+   "name": "rainfrog-v0.4.7-x86_64-apple-darwin.tar.gz",
+   "sha256": "a1a49097f1627241c521dcbfcd98c5c15d7e8949cc0139dcc8eed058ea00b9c9",
+   "url": "https://github.com/achristmascarl/rainfrog/releases/download/v0.4.7/rainfrog-v0.4.7-x86_64-apple-darwin.tar.gz",
+   "version": "0.4.7"
+  },
+  "windows-x64": {
+   "name": "rainfrog-v0.4.7-x86_64-pc-windows-msvc.tar.gz",
+   "sha256": "9b50e029621dfefd6eaf68a8e6f1c8ed9a94ac424938e864a70f02051f169b26",
+   "url": "https://github.com/achristmascarl/rainfrog/releases/download/v0.4.7/rainfrog-v0.4.7-x86_64-pc-windows-msvc.tar.gz",
+   "version": "0.4.7"
+  }
+ },
+ "redis-insight": {
+  "linux-arm64": {
+   "name": "Redis-Insight-linux-arm64.AppImage",
+   "sha256": "0367a591069136da949373a87e868181b3c377113d657794bd9a7bddfa686402",
+   "url": "https://github.com/redis/RedisInsight/releases/download/3.12.0/Redis-Insight-linux-arm64.AppImage",
+   "version": "3.12.0"
+  },
+  "linux-x64": {
+   "name": "Redis-Insight-linux-x86_64.AppImage",
+   "sha256": "d274124d886ea16c3b5fad1de5e0df09642fa56ab340b30559ba95fdf584d7dd",
+   "url": "https://github.com/redis/RedisInsight/releases/download/3.12.0/Redis-Insight-linux-x86_64.AppImage",
+   "version": "3.12.0"
+  },
+  "macos-arm64": {
+   "ref": "redis-insight",
+   "via": "brew"
+  },
+  "macos-x64": {
+   "ref": "redis-insight",
+   "via": "brew"
+  },
+  "windows-x64": {
+   "ref": "RedisInsight.RedisInsight",
+   "via": "winget"
+  }
+ },
+ "rustable": {
+  "linux-arm64": {
+   "name": "Rustable-linux-x86_64.tar.gz",
+   "sha256": "3e7d0fad4d7e9522a3c39b37774128afb6c336db3dda8329810817a0ebeaffc5",
+   "url": "https://github.com/RustableApp/Rustable/releases/download/v0.5.5/Rustable-linux-x86_64.tar.gz",
+   "version": "0.5.5"
+  },
+  "linux-x64": {
+   "name": "Rustable-linux-x86_64.tar.gz",
+   "sha256": "3e7d0fad4d7e9522a3c39b37774128afb6c336db3dda8329810817a0ebeaffc5",
+   "url": "https://github.com/RustableApp/Rustable/releases/download/v0.5.5/Rustable-linux-x86_64.tar.gz",
+   "version": "0.5.5"
+  },
+  "macos-arm64": {
+   "name": "Rustable-macos-arm64.zip",
+   "sha256": "e250ed70956cf9849e647c6a246465a62619a5d0e7f372354b2e1358793d6036",
+   "url": "https://github.com/RustableApp/Rustable/releases/download/v0.5.5/Rustable-macos-arm64.zip",
+   "version": "0.5.5"
+  },
+  "macos-x64": {
+   "name": "Rustable-macos-arm64.zip",
+   "sha256": "e250ed70956cf9849e647c6a246465a62619a5d0e7f372354b2e1358793d6036",
+   "url": "https://github.com/RustableApp/Rustable/releases/download/v0.5.5/Rustable-macos-arm64.zip",
+   "version": "0.5.5"
+  },
+  "windows-x64": {
+   "name": "Rustable-windows-x86_64.zip",
+   "sha256": "9d9e0e39d5fa524a5f019f38eeba02140d28356ac7e1744c98599366b1738f00",
+   "url": "https://github.com/RustableApp/Rustable/releases/download/v0.5.5/Rustable-windows-x86_64.zip",
+   "version": "0.5.5"
+  }
+ },
+ "sequel-ace": {
+  "macos-arm64": {
+   "ref": "sequel-ace",
+   "via": "brew"
+  },
+  "macos-x64": {
+   "ref": "sequel-ace",
+   "via": "brew"
+  }
+ },
+ "sqlly": {
+  "linux-arm64": {
+   "name": "SQLLY-linux-arm64-1.57.1.0.tar.gz",
+   "sha256": "830acce77bf671e30c1c9b5f21468413aa1559e8d08fff13d4f9d9ed750a51e2",
+   "url": "https://sqlly.app/downloads/1.57.1.0/SQLLY-linux-arm64-1.57.1.0.tar.gz",
+   "version": "1.57.1.0"
+  },
+  "linux-x64": {
+   "name": "SQLLY-linux-amd64-1.57.1.0.tar.gz",
+   "sha256": "5260ef9b4e7cbc448b7fe04a01b9510bafc323aa1aa1008a9467504155be609c",
+   "url": "https://sqlly.app/downloads/1.57.1.0/SQLLY-linux-amd64-1.57.1.0.tar.gz",
+   "version": "1.57.1.0"
+  },
+  "macos-arm64": {
+   "name": "SQLLY-macos-arm64-1.57.1.0.dmg",
+   "sha256": "2b9d40922936343c14638e67cfce00048433d28d21fc322c17cb4a2784bacf86",
+   "url": "https://sqlly.app/downloads/1.57.1.0/SQLLY-macos-arm64-1.57.1.0.dmg",
+   "version": "1.57.1.0"
+  },
+  "macos-x64": {
+   "name": "SQLLY-macos-amd64-1.57.1.0.dmg",
+   "sha256": "399a7fe4ea7c15474825687e580e997408019f5154a102e50520b6ddc61151e7",
+   "url": "https://sqlly.app/downloads/1.57.1.0/SQLLY-macos-amd64-1.57.1.0.dmg",
+   "version": "1.57.1.0"
+  },
+  "windows-x64": {
+   "name": "SQLLY-windows-amd64-1.57.1.0.zip",
+   "sha256": "c02367611018c1006d5524e8eab150848b6ae9b0f9f38fab475a090145315f03",
+   "url": "https://sqlly.app/downloads/1.57.1.0/SQLLY-windows-amd64-1.57.1.0.zip",
+   "version": "1.57.1.0"
+  }
+ },
+ "ssms": {
+  "windows-x64": {
+   "ref": "Microsoft.SQLServerManagementStudio.22",
+   "via": "winget"
+  }
+ },
+ "tableplus": {
+  "linux-arm64": {
+   "name": "tableplus_27.5.0-406_arm64.deb",
+   "sha256": "f46df13c9a766aefbdf5c0642693ed2d11d3d253f45e7312dcebdf6faabedb38",
+   "url": "https://deb.tableplus.com/debian/24/pool/main/t/tableplus/tableplus_27.5.0-406_arm64.deb",
+   "version": "27.5.0-406"
+  },
+  "linux-x64": {
+   "name": "tableplus_27.5.0-406_amd64.deb",
+   "sha256": "a25a80122e648a0547842b25e23f69e299b0cb795e036784033e4f1ba4874347",
+   "url": "https://deb.tableplus.com/debian/24/pool/main/t/tableplus/tableplus_27.5.0-406_amd64.deb",
+   "version": "27.5.0-406"
+  },
+  "macos-arm64": {
+   "ref": "tableplus",
+   "via": "brew"
+  },
+  "macos-x64": {
+   "ref": "tableplus",
+   "via": "brew"
+  },
+  "windows-x64": {
+   "ref": "TablePlus.TablePlus",
+   "via": "winget"
+  }
+ },
+ "tablepro": {
+  "macos-arm64": {
+   "ref": "tablepro",
+   "via": "brew"
+  },
+  "macos-x64": {
+   "ref": "tablepro",
+   "via": "brew"
+  }
+ },
+ "tablething": {
+  "linux-arm64": {
+   "name": "Tablething_0.16.4_amd64.deb",
+   "sha256": "66789e0a7fd1fdedd1241c02ad6d5282d1602120b49179d8cd5355046d389112",
+   "url": "https://github.com/tablething/tablething/releases/download/v0.16.4/Tablething_0.16.4_amd64.deb",
+   "version": "0.16.4"
+  },
+  "linux-x64": {
+   "name": "Tablething_0.16.4_amd64.deb",
+   "sha256": "66789e0a7fd1fdedd1241c02ad6d5282d1602120b49179d8cd5355046d389112",
+   "url": "https://github.com/tablething/tablething/releases/download/v0.16.4/Tablething_0.16.4_amd64.deb",
+   "version": "0.16.4"
+  },
+  "macos-arm64": {
+   "name": "Tablething_0.16.4_universal.dmg",
+   "sha256": "8545bdc0ddc18e03aea9e0a919186ef95d837e8a625ae81641a33e0aea183913",
+   "url": "https://github.com/tablething/tablething/releases/download/v0.16.4/Tablething_0.16.4_universal.dmg",
+   "version": "0.16.4"
+  },
+  "macos-x64": {
+   "name": "Tablething_0.16.4_universal.dmg",
+   "sha256": "8545bdc0ddc18e03aea9e0a919186ef95d837e8a625ae81641a33e0aea183913",
+   "url": "https://github.com/tablething/tablething/releases/download/v0.16.4/Tablething_0.16.4_universal.dmg",
+   "version": "0.16.4"
+  },
+  "windows-x64": {
+   "name": "Tablething_0.16.4_x64_en-US.msi",
+   "sha256": "23b0c2c775d7a88aab30081c1c010cb64a6310d1b0b29ad5141c2dbd15421c87",
+   "url": "https://github.com/tablething/tablething/releases/download/v0.16.4/Tablething_0.16.4_x64_en-US.msi",
+   "version": "0.16.4"
+  }
+ },
+ "tablio": {
+  "linux-arm64": {
+   "name": "Tablio_0.5.7_amd64.deb",
+   "sha256": "e59b721a7a9a654fd72621c13d0d2e5deff104f795c5a381e40f72e42b483979",
+   "url": "https://github.com/dasunNimantha/tablio/releases/download/v0.5.7/Tablio_0.5.7_amd64.deb",
+   "version": "0.5.7"
+  },
+  "linux-x64": {
+   "name": "Tablio_0.5.7_amd64.deb",
+   "sha256": "e59b721a7a9a654fd72621c13d0d2e5deff104f795c5a381e40f72e42b483979",
+   "url": "https://github.com/dasunNimantha/tablio/releases/download/v0.5.7/Tablio_0.5.7_amd64.deb",
+   "version": "0.5.7"
+  },
+  "macos-arm64": {
+   "name": "Tablio_0.5.7_aarch64.dmg",
+   "sha256": "8437a3d4c1a3942952af262f5a73b9d3570421898d2d3530fe7cb546e5e2633a",
+   "url": "https://github.com/dasunNimantha/tablio/releases/download/v0.5.7/Tablio_0.5.7_aarch64.dmg",
+   "version": "0.5.7"
+  },
+  "macos-x64": {
+   "name": "Tablio_0.5.7_x64.dmg",
+   "sha256": "7e1dfa90e874a5e4a4ca4a8034511d36b3ccdf310e4b3724b7b3fcfe74bc0efb",
+   "url": "https://github.com/dasunNimantha/tablio/releases/download/v0.5.7/Tablio_0.5.7_x64.dmg",
+   "version": "0.5.7"
+  },
+  "windows-x64": {
+   "name": "Tablio_0.5.7_x64_en-US.msi",
+   "sha256": "533c0e3608142b42b7eae72c7634b86b2e3439c686138eb0821f55d464c43713",
+   "url": "https://github.com/dasunNimantha/tablio/releases/download/v0.5.7/Tablio_0.5.7_x64_en-US.msi",
+   "version": "0.5.7"
+  }
+ },
+ "tabularis": {
+  "linux-arm64": {
+   "name": "tabularis_0.36.0_amd64.deb",
+   "sha256": "8a73d681e4c84d209fb4e2a866e5078700ba3c94d40b09972feba1c9ee70f623",
+   "url": "https://github.com/TabularisDB/tabularis/releases/download/v0.36.0/tabularis_0.36.0_amd64.deb",
+   "version": "0.36.0"
+  },
+  "linux-x64": {
+   "name": "tabularis_0.36.0_amd64.deb",
+   "sha256": "8a73d681e4c84d209fb4e2a866e5078700ba3c94d40b09972feba1c9ee70f623",
+   "url": "https://github.com/TabularisDB/tabularis/releases/download/v0.36.0/tabularis_0.36.0_amd64.deb",
+   "version": "0.36.0"
+  },
+  "macos-arm64": {
+   "name": "tabularis_0.36.0_aarch64.dmg",
+   "sha256": "579766df2751a168c0da7e917014c13bde7fb45ac0967e404627a7c081c4e010",
+   "url": "https://github.com/TabularisDB/tabularis/releases/download/v0.36.0/tabularis_0.36.0_aarch64.dmg",
+   "version": "0.36.0"
+  },
+  "macos-x64": {
+   "name": "tabularis_0.36.0_x64.dmg",
+   "sha256": "0e236d7d52a2d1b5fc1519a9b86b92a3fde9bbb642ca7fce6fcef3c71bfad5f3",
+   "url": "https://github.com/TabularisDB/tabularis/releases/download/v0.36.0/tabularis_0.36.0_x64.dmg",
+   "version": "0.36.0"
+  },
+  "windows-x64": {
+   "name": "tabularis_0.36.0_x64-portable.zip",
+   "sha256": "50283a4ffe2a8bf8848d40b5d3a543ad06dc00721ee08755afc4ca19a9a2d14c",
+   "url": "https://github.com/TabularisDB/tabularis/releases/download/v0.36.0/tabularis_0.36.0_x64-portable.zip",
+   "version": "0.36.0"
+  }
+ },
+ "tusk": {
+  "linux-arm64": {
+   "name": "Tusk-0.2.1-ubuntu-amd64.deb",
+   "sha256": "cb6cdaa2a365ed5a60e3cca4646144aac172adf8242d2a67d90a86772ff9c217",
+   "url": "https://github.com/alpcanaydin/tusk/releases/download/v0.2.1/Tusk-0.2.1-ubuntu-amd64.deb",
+   "version": "0.2.1"
+  },
+  "linux-x64": {
+   "name": "Tusk-0.2.1-ubuntu-amd64.deb",
+   "sha256": "cb6cdaa2a365ed5a60e3cca4646144aac172adf8242d2a67d90a86772ff9c217",
+   "url": "https://github.com/alpcanaydin/tusk/releases/download/v0.2.1/Tusk-0.2.1-ubuntu-amd64.deb",
+   "version": "0.2.1"
+  },
+  "macos-arm64": {
+   "name": "Tusk-0.2.1-arm64.dmg",
+   "sha256": "05c28f5171cbbf82cde0f642509039ed88be424f7f24388864063fee0bcf50ba",
+   "url": "https://github.com/alpcanaydin/tusk/releases/download/v0.2.1/Tusk-0.2.1-arm64.dmg",
+   "version": "0.2.1"
+  },
+  "macos-x64": {
+   "name": "Tusk-0.2.1-arm64.dmg",
+   "sha256": "05c28f5171cbbf82cde0f642509039ed88be424f7f24388864063fee0bcf50ba",
+   "url": "https://github.com/alpcanaydin/tusk/releases/download/v0.2.1/Tusk-0.2.1-arm64.dmg",
+   "version": "0.2.1"
+  },
+  "windows-x64": {
+   "name": "Tusk-0.2.1-windows-x64.zip",
+   "sha256": "852eeda4faee32ae1f28bab0004e07ea27d8eda4f47515530cb383c69c957088",
+   "url": "https://github.com/alpcanaydin/tusk/releases/download/v0.2.1/Tusk-0.2.1-windows-x64.zip",
+   "version": "0.2.1"
+  }
+ },
+ "whodb": {
+  "linux-arm64": {
+   "name": "whodb-0.142.0-linux-arm64",
+   "sha256": "de270b8647ee07354108c5d194be1bcd0c2a5b0543425b4b4491ff1967d496c9",
+   "url": "https://github.com/clidey/whodb/releases/download/0.142.0/whodb-0.142.0-linux-arm64",
+   "version": "0.142.0"
+  },
+  "linux-x64": {
+   "name": "whodb-0.142.0-linux-amd64",
+   "sha256": "9e3c1268de89337c8178e38a32b372104c29649a1f302d5ab8f5f0e16dfe3c90",
+   "url": "https://github.com/clidey/whodb/releases/download/0.142.0/whodb-0.142.0-linux-amd64",
+   "version": "0.142.0"
+  },
+  "macos-arm64": {
+   "name": "whodb.dmg",
+   "sha256": "8118a840e89427459730646b3463b5e70859f01a2a228b6e3eebe64f8299b9b2",
+   "url": "https://github.com/clidey/whodb/releases/download/0.142.0/whodb.dmg",
+   "version": "0.142.0"
+  },
+  "macos-x64": {
+   "name": "whodb.dmg",
+   "sha256": "8118a840e89427459730646b3463b5e70859f01a2a228b6e3eebe64f8299b9b2",
+   "url": "https://github.com/clidey/whodb/releases/download/0.142.0/whodb.dmg",
+   "version": "0.142.0"
+  },
+  "windows-x64": {
+   "name": "whodb.exe",
+   "sha256": "5ee3134d39e3cfc911e4bde115f20af90717b7d199e2f43c13f1a570948e19c4",
+   "url": "https://github.com/clidey/whodb/releases/download/0.142.0/whodb.exe",
+   "version": "0.142.0"
+  }
+ }
+}

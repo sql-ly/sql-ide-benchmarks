@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+/data/
+/.tools/
+/.state/
+/results/*
+!/results/README.md
+!/results/published/
+.env

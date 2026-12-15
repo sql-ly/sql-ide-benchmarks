@@ -1,0 +1,36 @@
+launch:
+  - "{{app}}/dbeaver/dbeaver"
+  - -data
+  - "{{home}}/workspace"
+  - -nosplash
+  - -con
+  - "driver={{driver}}|host={{host}}|port={{port}}|database={{database}}|user={{user}}|password={{password}}|name=bench|savePassword=true|connect=true|openConsole=true{{extra}}"
+engines:
+  postgres: {driver: postgresql, extra: ""}
+  mysql: {driver: mysql8, extra: "|prop.allowPublicKeyRetrieval=true|prop.useSSL=false"}
+  mariadb: {driver: mariaDB, extra: ""}
+  mssql: {driver: microsoft, extra: "|prop.encrypt=false|prop.trustServerCertificate=true"}
+  clickhouse: {driver: com_clickhouse, extra: ""}
+keep: [.local/share/DBeaverData/drivers]
+open:
+  - "ifwindow Product Configuration | click 640 471 | wait 0.5 | click 640 471 | wait 0.5 | click 640 471 | wait 0.5 | click 640 471 | wait 0.5 | click 640 471 | wait 0.5 | click 258 341 | click 258 235 | click 741 471"
+  - "wait 8"
+  - "ifwindow Driver settings | click 872 444 | wait 15"
+  - "ifwindow download | click 872 444 | wait 15"
+  - "arrange"
+  - "settle 2"
+focus_editor: ["click 900 300"]
+after_paste: ["key esc"]
+run: ["key ctrl+enter"]
+focus_results: ["click 800 800"]
+last_row: ["key ctrl+end"]
+copy_all: ["key ctrl+a", "key ctrl+c"]
+full:
+  seed:
+    - path: workspace/.metadata/.plugins/org.eclipse.core.runtime/.settings/org.jkiss.dbeaver.core.prefs
+      text: "eclipse.preferences.version=1\nresultset.maxrows=0\n"
+    - path: workspace/.metadata/.plugins/org.eclipse.core.runtime/.settings/org.jkiss.dbeaver.model.prefs
+      text: "eclipse.preferences.version=1\nresultset.maxrows=0\n"
+    - path: workspace/.metadata/.plugins/org.eclipse.core.runtime/.settings/org.jkiss.dbeaver.ui.editors.data.prefs
+      text: "eclipse.preferences.version=1\nresultset.maxrows=0\n"
+platforms: {linux: {}}

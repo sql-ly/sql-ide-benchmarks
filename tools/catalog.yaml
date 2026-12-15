@@ -1,0 +1,441 @@
+# Every tool in the comparison: what it is, where it runs, and how to get it.
+# A platform is listed only if the vendor ships the tool there. `skip` explains why a tool is not benchmarked at all.
+# Install sources: github (asset regex), url, vendor_json, jetbrains, deb_repo, winget, brew, pip.
+- id: sqlly
+  name: SQLly
+  kind: native
+  site: https://sqlly.app
+  license: commercial
+  engines: [postgres, mysql, mariadb, mssql, clickhouse, redis, sqlite, duckdb]
+  install:
+    linux: {vendor_json: "https://sqlly.app/download/latest/version?os=linux&arch={arch_go}"}
+    windows: {vendor_json: "https://sqlly.app/download/latest/version?os=windows&arch={arch_go}"}
+    macos: {vendor_json: "https://sqlly.app/download/latest/version?os=macos&arch={arch}"}
+- id: dbeaver
+  name: DBeaver Community
+  kind: jvm
+  site: https://dbeaver.io
+  license: open source
+  engines: [postgres, mysql, mariadb, mssql, clickhouse, sqlite, duckdb]
+  install:
+    linux: {github: dbeaver/dbeaver, asset: 'linux-{arch_uname}\.tar\.gz$'}
+    windows: {github: dbeaver/dbeaver, asset: 'windows-{arch_uname}\.zip$'}
+    macos: {github: dbeaver/dbeaver, asset: 'macos-{arch_uname}\.dmg$'}
+- id: datagrip
+  name: DataGrip
+  kind: jvm
+  site: https://www.jetbrains.com/datagrip/
+  license: commercial (free for non-commercial use)
+  engines: [postgres, mysql, mariadb, mssql, clickhouse, redis, sqlite, duckdb]
+  install:
+    linux: {jetbrains: DG, key: {x64: linux, arm64: linuxARM64}}
+    windows: {jetbrains: DG, key: {x64: windowsZip, arm64: windowsZip}}
+    macos: {jetbrains: DG, key: {x64: mac, arm64: macM1}}
+- id: tableplus
+  name: TablePlus
+  kind: native
+  site: https://tableplus.com
+  license: commercial (limited free mode)
+  engines: [postgres, mysql, mariadb, mssql, clickhouse, redis, sqlite, duckdb]
+  install:
+    linux: {deb_repo: "https://deb.tableplus.com/debian/24", dist: tableplus, package: tableplus}
+    windows: {winget: TablePlus.TablePlus}
+    macos: {brew: tableplus}
+- id: ssms
+  name: SQL Server Management Studio
+  kind: dotnet
+  site: https://learn.microsoft.com/ssms/
+  license: free
+  engines: [mssql]
+  install:
+    windows: {winget: Microsoft.SQLServerManagementStudio.22}
+- id: azure-data-studio
+  name: Azure Data Studio (retired)
+  kind: electron
+  site: https://learn.microsoft.com/azure-data-studio/
+  license: open source
+  engines: [mssql, postgres]
+  install:
+    windows: {winget: Microsoft.Azure.DataStudio}
+    macos: {brew: azure-data-studio}
+- id: beekeeper
+  name: Beekeeper Studio
+  kind: electron
+  site: https://www.beekeeperstudio.io
+  license: open core
+  engines: [postgres, mysql, mariadb, mssql, sqlite]
+  install:
+    linux: {github: beekeeper-studio/beekeeper-studio, asset: 'Beekeeper-Studio-[\d.]+\d{dash_arm64}\.AppImage$'}
+    windows: {github: beekeeper-studio/beekeeper-studio, asset: 'Studio-[\d.]+\d{dash_arm64}-portable\.exe$'}
+    macos: {github: beekeeper-studio/beekeeper-studio, asset: 'Studio-[\d.]+\d{dash_arm64}-mac\.zip$'}
+- id: dbgate
+  name: DbGate
+  kind: electron
+  site: https://dbgate.org
+  license: open core
+  engines: [postgres, mysql, mariadb, mssql, clickhouse, redis, sqlite, duckdb]
+  install:
+    linux: {github: dbgate/dbgate, asset: '^dbgate-[\d.]+-linux_{arch_appimage}\.AppImage$'}
+    windows: {github: dbgate/dbgate, asset: '^dbgate-[\d.]+-win_{arch}\.zip$'}
+    macos: {github: dbgate/dbgate, asset: '^dbgate-[\d.]+-mac_{arch}\.zip$'}
+- id: antares
+  name: Antares SQL
+  kind: electron
+  site: https://antares-sql.app
+  license: open source
+  engines: [postgres, mysql, mariadb, sqlite]
+  install:
+    linux: {github: antares-sql/antares, asset: 'linux_{arch_appimage}\.AppImage$'}
+    windows: {github: antares-sql/antares, asset: 'portable\.exe$'}
+    macos: {github: antares-sql/antares, asset: 'mac_{arch}\.zip$'}
+- id: heidisql
+  name: HeidiSQL
+  kind: native
+  site: https://www.heidisql.com
+  license: open source
+  engines: [mysql, mariadb, postgres, mssql, sqlite]
+  install:
+    linux: {github: HeidiSQL/HeidiSQL, asset: 'build-qt6-v[\d.]+\.tgz$'}
+    windows: {github: HeidiSQL/HeidiSQL, asset: '64_Portable\.zip$'}
+    macos: {github: HeidiSQL/HeidiSQL, asset: 'macos_app\.zip$'}
+- id: pgadmin
+  name: pgAdmin 4
+  kind: web
+  site: https://www.pgadmin.org
+  license: open source
+  engines: [postgres]
+  install:
+    linux: {pip: [pgadmin4==9.19]}
+    windows: {winget: PostgreSQL.pgAdmin}
+    macos: {brew: pgadmin4}
+- id: dbvisualizer
+  name: DbVisualizer Free
+  kind: jvm
+  site: https://www.dbvis.com
+  license: commercial (free edition)
+  engines: [postgres, mysql, mariadb, mssql, clickhouse, sqlite, duckdb]
+  install:
+    linux: {url: "https://www.dbvis.com/product_download/dbvis-26.3.1/media/dbvis_linux_26_3_1.tar.gz", version: 26.3.1}
+    windows: {winget: DBVis.DBVisualizer}
+    macos: {brew: dbvisualizer}
+- id: dbschema
+  name: DbSchema
+  kind: jvm
+  site: https://dbschema.com
+  license: commercial (free edition)
+  engines: [postgres, mysql, mariadb, mssql, sqlite]
+  install:
+    linux: {url: "https://dbschema.com/download/dbschema_linux_10_7_0.tar.gz", version: 10.7.0}
+    windows: {url: "https://dbschema.com/download/dbschema_windows_10_7_0.zip", version: 10.7.0}
+    macos: {url: "https://dbschema.com/download/dbschema_macos_10_7_0.dmg", version: 10.7.0}
+- id: chat2db
+  name: Chat2DB Community
+  kind: jvm
+  site: https://chat2db.ai
+  license: source available
+  engines: [postgres, mysql, mariadb, mssql, clickhouse, sqlite]
+  install:
+    linux: {github: OtterMind/Chat2DB, asset: '^Chat2DB.*-{arch_appimage}\.AppImage$', prerelease: true}
+    windows: {github: OtterMind/Chat2DB, asset: '^Chat2DB.*\.msi$', prerelease: true}
+    macos: {github: OtterMind/Chat2DB, asset: '^Chat2DB.*-{arch}\.dmg$', prerelease: true}
+- id: dbdelve
+  name: DBDelve
+  kind: native
+  site: https://github.com/ShayanAbbas1/dbdelve
+  license: open source
+  engines: [postgres, mysql, mariadb, mssql, sqlite, duckdb]
+  install:
+    linux: {github: ShayanAbbas1/dbdelve, asset: 'linux-{arch_uname}\.tar\.gz$'}
+    windows: {github: ShayanAbbas1/dbdelve, asset: 'windows-x86_64\.zip$'}
+    macos: {github: ShayanAbbas1/dbdelve, asset: '\.dmg$'}
+- id: dbine
+  name: DBine
+  kind: tauri
+  site: https://dbine.com
+  license: open source
+  engines: [postgres, mysql, mariadb, mssql, clickhouse, redis, sqlite, duckdb]
+  install:
+    linux: {github: addlayer-io/dbine, asset: 'amd64\.deb$'}
+    windows: {winget: AddLayer.DBine}
+    macos: {github: addlayer-io/dbine, asset: '_{arch_mac}\.dmg$'}
+- id: dbx
+  name: DBX
+  kind: tauri
+  site: https://github.com/t8y2/dbx
+  license: open source
+  engines: [postgres, mysql, mariadb, mssql, clickhouse, redis, sqlite, duckdb]
+  install:
+    linux: {github: t8y2/dbx, asset: '(amd64|x86_64|x64).*\.deb$'}
+    windows: {winget: t8y2.DBX}
+    macos: {brew: dbx}
+- id: datazen
+  name: DataZen
+  kind: tauri
+  site: https://github.com/flyxl/datazen
+  license: open source
+  engines: [postgres, mysql, sqlite, redis]
+  install:
+    linux: {github: flyxl/datazen, asset: 'linux-x64\.deb$'}
+    windows: {github: flyxl/datazen, asset: 'windows-x64-portable\.zip$'}
+    macos: {github: flyxl/datazen, asset: 'macos-{arch}\.dmg$'}
+- id: tabularis
+  name: Tabularis
+  kind: tauri
+  site: https://tabularis.dev
+  license: open source
+  engines: [postgres, mysql, mariadb, sqlite]
+  install:
+    linux: {github: TabularisDB/tabularis, asset: 'amd64\.deb$'}
+    windows: {github: TabularisDB/tabularis, asset: 'x64-portable\.zip$'}
+    macos: {github: TabularisDB/tabularis, asset: '_{arch_mac}\.dmg$'}
+- id: tablio
+  name: Tablio
+  kind: tauri
+  site: https://github.com/dasunNimantha/tablio
+  license: open source
+  engines: [postgres, mysql, mariadb, sqlite]
+  install:
+    linux: {github: dasunNimantha/tablio, asset: 'amd64\.deb$'}
+    windows: {github: dasunNimantha/tablio, asset: 'x64_en-US\.msi$'}
+    macos: {github: dasunNimantha/tablio, asset: '_{arch_mac}\.dmg$'}
+- id: tablething
+  name: Tablething
+  kind: tauri
+  site: https://github.com/tablething/tablething
+  license: source available
+  engines: [postgres, mysql, mssql, sqlite, duckdb]
+  install:
+    linux: {github: tablething/tablething, asset: 'amd64\.deb$'}
+    windows: {github: tablething/tablething, asset: 'x64_en-US\.msi$'}
+    macos: {github: tablething/tablething, asset: 'universal\.dmg$'}
+- id: tusk
+  name: Tusk
+  kind: native
+  site: https://github.com/alpcanaydin/tusk
+  license: open source
+  engines: [postgres]
+  install:
+    linux: {github: alpcanaydin/tusk, asset: 'ubuntu-amd64\.deb$'}
+    windows: {github: alpcanaydin/tusk, asset: 'windows-{arch}\.zip$'}
+    macos: {github: alpcanaydin/tusk, asset: 'arm64\.dmg$'}
+- id: rustable
+  name: Rustable
+  kind: native
+  site: https://github.com/RustableApp/Rustable
+  license: open source
+  engines: [postgres, mysql, sqlite]
+  install:
+    linux: {github: RustableApp/Rustable, asset: 'linux-x86_64\.tar\.gz$'}
+    windows: {github: RustableApp/Rustable, asset: 'windows-x86_64\.zip$'}
+    macos: {github: RustableApp/Rustable, asset: 'macos-arm64\.zip$'}
+- id: libredb
+  name: LibreDB Studio
+  kind: web
+  site: https://github.com/libredb/libredb-studio
+  license: open source
+  engines: [postgres, mysql, mssql, redis, sqlite]
+  install:
+    linux: {github: libredb/libredb-studio, asset: 'standalone-[\d.]+-linux-{arch}\.tar\.gz$'}
+    windows: {github: libredb/libredb-studio, asset: 'standalone-[\d.]+-win32-x64\.zip$'}
+    macos: {github: libredb/libredb-studio, asset: 'standalone-[\d.]+-darwin-{arch}\.tar\.gz$'}
+- id: whodb
+  name: WhoDB
+  kind: web
+  site: https://whodb.com
+  license: open core
+  engines: [postgres, mysql, mariadb, clickhouse, redis, sqlite]
+  install:
+    linux: {github: clidey/whodb, asset: '^whodb-[\d.]+-linux-{arch_go}$'}
+    windows: {github: clidey/whodb, asset: '^whodb\.exe$'}
+    macos: {github: clidey/whodb, asset: '^whodb\.dmg$'}
+- id: adminer
+  name: Adminer
+  kind: web
+  site: https://www.adminer.org
+  license: open source
+  engines: [postgres, mysql, mariadb, sqlite]
+  install:
+    linux: {github: vrana/adminer, asset: '^adminer-[\d.]+\.php$'}
+    windows: {github: vrana/adminer, asset: '^adminer-[\d.]+\.php$'}
+    macos: {github: vrana/adminer, asset: '^adminer-[\d.]+\.php$'}
+- id: harlequin
+  name: Harlequin
+  kind: tui
+  site: https://harlequin.sh
+  license: open source
+  engines: [postgres, mysql, sqlite, duckdb]
+  install:
+    linux: {pip: [harlequin==2.18.0, harlequin-postgres==1.6.0]}
+    windows: {pip: [harlequin==2.18.0, harlequin-postgres==1.6.0]}
+    macos: {pip: [harlequin==2.18.0, harlequin-postgres==1.6.0]}
+- id: lazysql
+  name: lazysql
+  kind: tui
+  site: https://github.com/jorgerojas26/lazysql
+  license: open source
+  engines: [postgres, mysql, mariadb, mssql, sqlite]
+  install:
+    linux: {github: jorgerojas26/lazysql, asset: 'Linux_{arch_lazy}\.tar\.gz$'}
+    windows: {github: jorgerojas26/lazysql, asset: 'Windows_{arch_lazy}\.zip$'}
+    macos: {github: jorgerojas26/lazysql, asset: 'Darwin_{arch_lazy}\.tar\.gz$'}
+- id: rainfrog
+  name: rainfrog
+  kind: tui
+  site: https://github.com/achristmascarl/rainfrog
+  license: open source
+  engines: [postgres, mysql, sqlite]
+  install:
+    linux: {github: achristmascarl/rainfrog, asset: '{arch_uname}-unknown-linux-gnu\.tar\.gz$'}
+    windows: {github: achristmascarl/rainfrog, asset: 'x86_64-pc-windows-msvc\.tar\.gz$'}
+    macos: {github: achristmascarl/rainfrog, asset: '{arch_uname}-apple-darwin\.tar\.gz$'}
+- id: gobang
+  name: gobang
+  kind: tui
+  site: https://github.com/TaKO8Ki/gobang
+  license: open source
+  engines: [postgres, mysql, sqlite]
+  install:
+    linux: {github: TaKO8Ki/gobang, asset: 'x86_64-unknown-linux-musl\.tar\.gz$', prerelease: true}
+    windows: {github: TaKO8Ki/gobang, asset: 'x86_64-pc-windows-msvc\.zip$', prerelease: true}
+    macos: {github: TaKO8Ki/gobang, asset: 'x86_64-apple-darwin\.tar\.gz$', prerelease: true}
+  skip: "it browses tables and filters them but has no SQL editor, so none of the query tests apply"
+- id: redis-insight
+  name: Redis Insight
+  kind: electron
+  site: https://redis.io/insight/
+  license: source available
+  engines: [redis]
+  install:
+    linux: {github: redis/RedisInsight, asset: 'linux-{arch_appimage}\.AppImage$'}
+    windows: {winget: RedisInsight.RedisInsight}
+    macos: {brew: redis-insight}
+- id: mysql-workbench
+  name: MySQL Workbench
+  kind: native
+  site: https://www.mysql.com/products/workbench/
+  license: open source
+  engines: [mysql, mariadb]
+  install:
+    windows: {winget: Oracle.MySQLWorkbench}
+    macos: {brew: mysqlworkbench}
+- id: navicat
+  name: Navicat Premium Lite
+  kind: native
+  site: https://www.navicat.com
+  license: commercial (free Lite edition)
+  engines: [postgres, mysql, mariadb, mssql, sqlite]
+  install:
+    windows: {winget: PremiumSoft.NavicatPremiumLite}
+- id: postico
+  name: Postico 2
+  kind: native
+  site: https://eggerapps.at/postico2/
+  license: commercial (limited free mode)
+  engines: [postgres]
+  install:
+    macos: {brew: postico}
+- id: querious
+  name: Querious
+  kind: native
+  site: https://www.araelium.com/querious
+  license: commercial (trial)
+  engines: [mysql, mariadb]
+  install:
+    macos: {brew: querious}
+- id: sequel-ace
+  name: Sequel Ace
+  kind: native
+  site: https://sequel-ace.com
+  license: open source
+  engines: [mysql, mariadb]
+  install:
+    macos: {brew: sequel-ace}
+- id: tablepro
+  name: TablePro
+  kind: native
+  site: https://tablepro.app
+  license: open source
+  engines: [postgres, mysql, mariadb, mssql, clickhouse, redis, sqlite, duckdb]
+  install:
+    macos: {brew: tablepro}
+- id: gridex
+  name: Gridex
+  kind: native
+  site: https://gridex.app
+  license: open source
+  engines: [postgres, mysql, sqlite, redis, mssql]
+  install:
+    macos: {github: gridex/gridex, asset: 'universal\.dmg$'}
+- id: klyndb
+  name: KlynDB
+  kind: tauri
+  site: https://github.com/OthmaneBlial/klyndb
+  license: open source
+  engines: [postgres, mysql, mariadb, sqlite, redis]
+  install:
+    macos: {github: OthmaneBlial/klyndb, asset: 'arm64\.app\.zip$', prerelease: true}
+- id: db-pro
+  name: DB Pro
+  kind: electron
+  site: https://www.dbpro.app
+  license: commercial
+  engines: [postgres, mysql, mssql, sqlite, redis]
+  install:
+    macos: {brew: db-pro}
+- id: sql-developer
+  name: Oracle SQL Developer
+  kind: jvm
+  site: https://www.oracle.com/database/sqldeveloper/
+  license: free
+  engines: [oracle]
+  install:
+    windows: {winget: Oracle.SQLDeveloper}
+  skip: "Oracle only, and this benchmark has no Oracle container yet"
+- id: dbforge
+  name: dbForge Studio for SQL Server
+  kind: dotnet
+  site: https://www.devart.com/dbforge/sql/studio/
+  license: commercial (trial)
+  engines: [mssql]
+  install: {}
+  skip: "we found no direct download link or package to install it unattended"
+- id: kusto-explorer
+  name: Kusto Explorer
+  kind: dotnet
+  site: https://aka.ms/ke
+  license: free
+  engines: [kusto]
+  install: {}
+  skip: "Kusto only (no such server here) and installed through an interactive ClickOnce prompt"
+- id: valentina
+  name: Valentina Studio
+  kind: native
+  site: https://valentina-db.com
+  license: free with registration
+  engines: [postgres, mysql, mariadb, mssql, sqlite, duckdb]
+  install: {}
+  skip: "needs a serial number sent by email"
+- id: basevolt
+  name: Basevolt
+  kind: electron
+  site: https://basevolt.app
+  license: commercial
+  engines: [postgres, mysql]
+  install: {}
+  skip: "we found no direct download link to install it unattended"
+- id: peek
+  name: Peek
+  kind: tauri
+  site: https://www.peek.dev
+  license: beta
+  engines: [postgres, mysql, sqlite, duckdb]
+  install: {}
+  skip: "we could not verify a public installer"
+- id: saturnsql
+  name: SaturnSQL
+  kind: web
+  site: https://saturnsql.com
+  license: commercial
+  engines: [postgres, mysql]
+  install: {}
+  skip: "queries run through the vendor's servers, so it cannot reach a database on this machine"

@@ -1,0 +1,2 @@
+launch: ["{{app}}/Rustable-linux-x86_64/rustable"]
+platforms: {linux: {}}

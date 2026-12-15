@@ -1,0 +1,69 @@
+# Every database the benchmark uses. Ports are offset so they never collide with a local install.
+# Credentials are throwaway and bound to loopback only.
+name: sqlguibench
+x-limits: &limits
+  cpus: "${BENCH_DB_CPUS:-4}"
+  mem_limit: "${BENCH_DB_MEM:-5g}"
+services:
+  postgres:
+    <<: *limits
+    image: postgres:17
+    command: ["postgres", "-c", "shared_preload_libraries=pg_stat_statements", "-c", "pg_stat_statements.track_utility=on", "-c", "shared_buffers=1GB", "-c", "max_wal_size=4GB", "-c", "synchronous_commit=off"]
+    shm_size: 1g
+    environment: {POSTGRES_USER: bench, POSTGRES_PASSWORD: Bench_2026x, POSTGRES_DB: bench}
+    ports: ["127.0.0.1:55432:5432"]
+    volumes: ["${BENCH_DATA_DIR:-../data}:/data:ro", "pg:/var/lib/postgresql/data"]
+    healthcheck: {test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "bench"], interval: 2s, retries: 90}
+  mysql:
+    <<: *limits
+    image: mysql:8.4
+    command: ["--secure-file-priv=", "--innodb-buffer-pool-size=2G", "--innodb-flush-log-at-trx-commit=0", "--skip-log-bin"]
+    environment: {MYSQL_ROOT_PASSWORD: Bench_2026x, MYSQL_USER: bench, MYSQL_PASSWORD: Bench_2026x, MYSQL_DATABASE: bench}
+    ports: ["127.0.0.1:53306:3306"]
+    volumes: ["${BENCH_DATA_DIR:-../data}:/data:ro", "mysql:/var/lib/mysql"]
+    healthcheck: {test: ["CMD-SHELL", "mysqladmin ping -h127.0.0.1 -ubench -pBench_2026x"], interval: 3s, retries: 90}
+  mariadb:
+    <<: *limits
+    image: mariadb:11.8
+    command: ["--secure-file-priv=", "--innodb-buffer-pool-size=2G", "--innodb-flush-log-at-trx-commit=0"]
+    environment: {MARIADB_ROOT_PASSWORD: Bench_2026x, MARIADB_USER: bench, MARIADB_PASSWORD: Bench_2026x, MARIADB_DATABASE: bench}
+    ports: ["127.0.0.1:53307:3306"]
+    volumes: ["${BENCH_DATA_DIR:-../data}:/data:ro", "mariadb:/var/lib/mysql"]
+    healthcheck: {test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"], interval: 3s, retries: 90}
+  mssql:
+    <<: *limits
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment: {ACCEPT_EULA: "Y", MSSQL_SA_PASSWORD: Bench_2026x, MSSQL_PID: Developer, MSSQL_MEMORY_LIMIT_MB: "4096"}
+    ports: ["127.0.0.1:51433:1433"]
+    volumes: ["${BENCH_DATA_DIR:-../data}:/data:ro", "mssql:/var/opt/mssql"]
+    healthcheck: {test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P Bench_2026x -Q 'select 1' -b"], interval: 5s, retries: 90}
+  clickhouse:
+    <<: *limits
+    image: clickhouse/clickhouse-server:25.8
+    environment: {CLICKHOUSE_USER: bench, CLICKHOUSE_PASSWORD: Bench_2026x, CLICKHOUSE_DB: bench}
+    ulimits: {nofile: 262144}
+    ports: ["127.0.0.1:58123:8123"]
+    volumes: ["${BENCH_DATA_DIR:-../data}:/data:ro", "clickhouse:/var/lib/clickhouse"]
+    healthcheck: {test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8123/ping"], interval: 3s, retries: 60}
+  redis:
+    <<: *limits
+    image: redis:7.4
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports: ["127.0.0.1:56379:6379"]
+    healthcheck: {test: ["CMD", "redis-cli", "ping"], interval: 2s, retries: 60}
+
+  # Linux desktop in a box: Xvfb at exactly 1920x1080x24, openbox, every Linux tool.
+  runner:
+    profiles: ["runner"]
+    build: {context: .., dockerfile: docker/runner/Dockerfile}
+    cpus: "${BENCH_UI_CPUS:-8}"
+    mem_limit: "${BENCH_UI_MEM:-10g}"
+    shm_size: 2g
+    # Chromium's sandbox needs user namespaces, which the default seccomp profile blocks.
+    security_opt: ["seccomp:unconfined"]
+    environment: {BENCH_IN_CONTAINER: "1", BENCH_DATA_DIR: /data}
+    volumes:
+      - "..:/bench"
+      - "${BENCH_DATA_DIR:-../data}:/data:ro"
+      - "tools:/opt/tools"
+volumes: {pg: {}, mysql: {}, mariadb: {}, mssql: {}, clickhouse: {}, tools: {}}

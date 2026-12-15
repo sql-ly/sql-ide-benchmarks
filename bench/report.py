@@ -1,0 +1,112 @@
+"""Turns raw.jsonl into summary.csv and report.md. Lists tools alphabetically; it never ranks or names a winner."""
+import csv
+import json
+from statistics import median
+
+from .catalog import tools
+from .tests import TESTS
+
+FIELDS = ["first_paint_ms", "first_rows_ms", "first_byte_ms", "last_byte_ms", "final_ms", "quiet_ms", "window_ms", "frame_p50_ms", "frame_p95_ms",
+          "frame_max_ms", "lag_after_release_ms", "key_p50_ms", "key_p95_ms", "key_max_ms", "cpu_s", "cpu_pct", "mem_peak_mb",
+          "mem_end_mb", "mem_before_mb", "mem_held_mb", "mem_after_mb", "mem_growth_mb", "wire_mb", "disk_mb", "rows_served", "capture_ms"]
+LABEL = {"first_paint_ms": "first paint", "first_rows_ms": "first rows", "final_ms": "final result", "window_ms": "window shown",
+         "frame_p50_ms": "frame p50", "frame_p95_ms": "frame p95", "frame_max_ms": "worst frame", "lag_after_release_ms": "lag after release",
+         "key_p50_ms": "key p50", "key_p95_ms": "key p95", "key_max_ms": "worst key", "cpu_s": "CPU s", "cpu_pct": "CPU % of a core",
+         "mem_peak_mb": "peak MB", "mem_end_mb": "MB", "mem_before_mb": "MB before", "mem_held_mb": "MB holding it",
+         "mem_after_mb": "MB after", "mem_growth_mb": "MB growth", "rows_served": "rows fetched", "disk_mb": "MB written to disk"}
+COLUMNS = {"S1": ["window_ms", "first_paint_ms", "final_ms", "cpu_s", "mem_peak_mb"], "S2": ["window_ms", "first_paint_ms", "final_ms", "cpu_s", "mem_peak_mb"],
+           "S3": ["mem_end_mb"], "S4": ["cpu_pct"], "G1": ["frame_p50_ms", "frame_p95_ms", "frame_max_ms", "lag_after_release_ms", "cpu_s"],
+           "E4": ["frame_p50_ms", "frame_p95_ms", "frame_max_ms", "lag_after_release_ms", "cpu_s"], "G3": ["final_ms", "cpu_s", "mem_peak_mb"],
+           "E1": ["key_p50_ms", "key_p95_ms", "key_max_ms"], "E3": ["key_p50_ms", "key_p95_ms", "key_max_ms"],
+           "M1": ["mem_before_mb", "mem_held_mb", "disk_mb", "rows_served"], "M2": ["mem_before_mb", "mem_after_mb"],
+           "M3": ["mem_before_mb", "mem_after_mb", "mem_growth_mb"]}
+DEFAULT = ["first_paint_ms", "first_rows_ms", "final_ms", "cpu_s", "mem_peak_mb"]
+
+
+def columns(test):
+    return COLUMNS.get(test, DEFAULT + (["disk_mb", "rows_served"] if test[0] in "QF" else []))
+
+
+def load(folder):
+    return [json.loads(x) for x in (folder / "raw.jsonl").read_text(encoding="utf8").splitlines() if x.strip()]
+
+
+def summarize(rows):
+    """Median of the valid repetitions, with min and max kept beside it."""
+    cells = {}
+    for r in rows:
+        cells.setdefault((r["engine"], r["test"], r["tool"]), []).append(r)
+    out = {}
+    for k, rs in cells.items():
+        good = [r for r in rs if not any(r.get(x) for x in ("error", "skipped", "invalid", "timed_out"))]
+        bad = next((r.get("skipped") or r.get("error") or r.get("invalid") or "timed out" for r in rs if r not in good), None)
+        c = {"n": len(good), "attempts": len(rs), "note": bad, "skipped": all(r.get("skipped") for r in rs),
+             "version": rs[-1].get("version")}
+        for f in FIELDS:
+            v = [r[f] for r in good if isinstance(r.get(f), (int, float))]
+            if v:
+                c[f] = (round(median(v), 1), min(v), max(v))
+        out[k] = c
+    return out
+
+
+def num(v):
+    return f"{v:,.0f}" if abs(v) >= 100 else f"{v:,.1f}"
+
+
+def cell(c, f):
+    if f not in c:
+        return "-"
+    m, lo, hi = c[f]
+    if f == "rows_served" or c["n"] < 2 or lo == hi:
+        return num(m)
+    return f"{num(m)} ({num(lo)} to {num(hi)})"
+
+
+def write(folder):
+    rows = load(folder)
+    if not rows:
+        print("no results")
+        return
+    env = json.loads((folder / "environment.json").read_text())
+    names = {t["id"]: t for t in tools()}
+    s = summarize(rows)
+    with open(folder / "summary.csv", "w", newline="", encoding="utf8") as fh:
+        w = csv.writer(fh)
+        w.writerow(["engine", "test", "tool", "version", "valid_runs", "attempts", "note"] + [f"{f}_{x}" for f in FIELDS for x in ("median", "min", "max")])
+        for (e, t, tool), c in sorted(s.items()):
+            w.writerow([e, t, tool, c["version"], c["n"], c["attempts"], c["note"] or ""]
+                       + [x for f in FIELDS for x in (c.get(f) or ("", "", ""))])
+    L = ["# Benchmark results", ""]
+    L.append(f"{env['os_version']}, {env['cpu']}, {env['cores']} threads, {env['ram_gb']} GB RAM, {env['display']}. "
+             f"Memory is {env['memory_metric']} for the whole process tree, including the browser or terminal a tool needs.")
+    L.append("")
+    for c in env["caveats"]:
+        L += [f"> **Read this first:** {c}.", ""]
+    L += ["This benchmark is maintained by the people who make SQLly, one of the tools in it. Tools are listed alphabetically and not ranked. "
+          "Each figure is the median of the valid runs, with the range in brackets. `raw.jsonl` has every run and `screens/` shows what was on screen.", ""]
+    caps = [r["capture_ms"] for r in rows if r.get("capture_ms")]
+    if caps:
+        L += [f"The screen was sampled every {median(caps):.0f} ms (median), so paint, frame and key times are accurate to about that much. "
+              "Do not read anything into smaller differences.", ""]
+    used = sorted({r["tool"] for r in rows}, key=lambda i: names[i]["name"].lower())
+    L += ["| Tool | Version | Built with |", "| --- | --- | --- |"]
+    L += [f"| {names[i]['name']} | {next(r['version'] for r in rows if r['tool'] == i)} | {names[i]['kind']} |" for i in used] + [""]
+    for e in sorted({r["engine"] for r in rows}):
+        L += [f"## {e}", ""]
+        for t in TESTS:
+            got = [(i, s[(e, t["id"], i)]) for i in used if (e, t["id"], i) in s]
+            if not got:
+                continue
+            cols = columns(t["id"])
+            L += [f"### {t['id']}: {t['title']}", "", "| Tool | " + " | ".join(LABEL[c] for c in cols) + " | Runs |",
+                  "| --- |" + " ---: |" * (len(cols) + 1)]
+            notes = []
+            for i, c in got:
+                n = "n/a" if c["skipped"] else f"{c['n']}/{c['attempts']}"
+                L.append(f"| {names[i]['name']} | " + " | ".join(cell(c, f) for f in cols) + f" | {n} |")
+                if c["note"]:
+                    notes.append(f"- {names[i]['name']}: {c['note'].splitlines()[0][:220]}")
+            L += [""] + (notes + [""] if notes else [])
+    (folder / "report.md").write_text("\n".join(L), encoding="utf8", newline="\n")
+    print(f"report: {folder / 'report.md'}")

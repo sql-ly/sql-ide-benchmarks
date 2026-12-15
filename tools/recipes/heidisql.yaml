@@ -1,0 +1,2 @@
+launch: ["{{app}}/heidisql"]
+platforms: {linux: {}}

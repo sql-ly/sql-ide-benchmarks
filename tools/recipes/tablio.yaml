@@ -1,0 +1,2 @@
+launch: ["{{app}}/usr/bin/tablio"]
+platforms: {linux: {}}
