@@ -1,2 +1,2 @@
-launch: ["{{app}}/heidisql"]
+launch: ["{{app}}/heidisql", "-n", "8", "-h", "{{host}}", "-P", "{{port}}", "-u", "{{user}}", "-p", "{{password}}", "-db", "{{database}}"]
 platforms: {linux: {}}

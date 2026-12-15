@@ -1,0 +1,16 @@
+launch: ["{{app}}/bin/harlequin", -a, postgres, "postgresql://{{user}}:{{password}}@{{host}}:{{port}}/{{database}}"]
+engines:
+  postgres: {}
+focus_editor: ["click 1000 300"]
+paste: shift+insert
+run: ["key ctrl+j"]
+# The Run Query button turns into Cancel Query while a query runs; the default key map has no key for it.
+cancel: ["click 1833 520"]
+focus_results: ["key F5"]
+grid_scroll_key: pagedown
+last_row: ["key ctrl+end"]
+copy_all: ["key ctrl+a", "key ctrl+c"]
+full:
+  # Out of the box every row is fetched but the viewer keeps only the first 100,000.
+  launch: ["{{app}}/bin/harlequin", -a, postgres, --viewer-max-rows, "-1", "postgresql://{{user}}:{{password}}@{{host}}:{{port}}/{{database}}"]
+platforms: {linux: {}}

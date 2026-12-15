@@ -1,2 +1,31 @@
 launch: ["{{app}}/squashfs-root/beekeeper-studio-bin", "--no-sandbox", "--remote-debugging-port={{cdp}}", "--remote-allow-origins=http://127.0.0.1:{{cdp}}"]
+engines:
+  postgres: {db_type: postgresql}
+open:
+  - js document.querySelector("[id^=noty_button]").click()
+  - js [...document.querySelectorAll("button")].find(b => /New Connection/.test(b.innerText)).click()
+  - js document.querySelector("input[value={{db_type}}]").click()
+  - js [...document.querySelectorAll("button")].find(b => b.innerText.trim() == "Next").click()
+  - >-
+    js { const f = document.querySelector("input[type=password]").closest("form"), v = [...f.querySelectorAll("input")].filter(e => e.offsetParent && /text|number|password/.test(e.type));
+    const set = (e, x) => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(e, x); e.dispatchEvent(new Event("input", {bubbles: true})); e.dispatchEvent(new Event("change", {bubbles: true})); };
+    ["{{host}}", "{{port}}", "{{user}}", "{{password}}", "{{database}}"].forEach((x, i) => set(v[i], x)); }
+  - wait 0.5
+  - js [...document.querySelectorAll("button")].find(b => b.innerText.trim() == "Connect").click()
+  - wait 2
+  - arrange
+  - settle 2
+focus_editor: ["click 1000 300"]
+after_paste: ["key esc"]
+run: ["key ctrl+enter"]
+cancel: ["click 1099 811"]
+focus_results: ["click 1400 693"]
+last_row: ["key ctrl+end"]
+# Ctrl+A does nothing in the grid; the corner of the header selects every row.
+copy_all: ["click 305 571", "key ctrl+c"]
+# The free version's query limit is the maxResults setting; its own config file says to override it here.
+full:
+  seed:
+    - path: .config/beekeeper-studio/user.config.ini
+      text: "[ui.queryEditor]\nmaxResults = 100000000\n"
 platforms: {linux: {}}
