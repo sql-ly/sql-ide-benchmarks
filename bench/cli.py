@@ -354,8 +354,8 @@ def cmd_pose(a):
     proxy = start_proxy()
     s = Session(get(a.tool), a.engine, "full" if a.full else "default")
     s.reset_profile()
-    s.launch()
     try:
+        s.launch()
         s.wait_window()
         s.settle(1.5, 60)
         s.input.arrange([p.pid for p in s.tree.procs()])

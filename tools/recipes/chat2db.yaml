@@ -97,3 +97,23 @@ platforms:
   windows:
     launch: ["{{app}}/Chat2DB Community/Chat2DB Community.exe"]
     seed_command: []
+    open: &open  # the same steps as on Linux, without its window title bar, and slower to start the first time
+      - "wait 40"
+      - "click 21 1059"
+      - "wait 2"
+      - "click 118 575"
+      - "wait 1"
+      - "click 326 257"
+      - "wait 0.5"
+      - "click 1885 63"
+      - "wait 1"
+      - "click 61 117"
+      - "wait 12"
+      - "click 86 140"
+      - "wait 4"
+      - "rclick 156 214"
+      - "wait 1"
+      - "click 240 240"
+      - "wait 3"
+      - "settle 1.5"
+    copy_all: ["click 320 690", "key ctrl+c"]

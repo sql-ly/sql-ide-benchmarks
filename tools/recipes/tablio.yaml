@@ -1,6 +1,6 @@
 # Has no update check and no setting for one.
 seed:
-  - path: .tablio/connections.json
+  - path: "{{config}}"
     text: |
       [{"color": "#89b4fa", "database": "{{database}}", "db_type": "postgres", "group": null, "host": "{{host}}", "port": {{port}},
         "id": "11111111-1111-4111-8111-111111111111", "name": "Bench", "user": "{{user}}", "password": "{{password}}",
@@ -9,6 +9,7 @@ seed:
         "ssl": false, "trust_server_cert": false}]
 engines:
   postgres: {}
+vars: {config: .tablio/connections.json}
 launch: ["{{app}}/usr/bin/tablio"]
 # Connecting opens a live activity dashboard that polls the server for as long as its tab exists, so that tab is closed.
 open:
@@ -50,3 +51,9 @@ platforms:
   linux: {verified: "0.5.7 on 2026-12-16"}
   windows:
     launch: ["{{app}}/PFiles/Tablio/tablio.exe"]
+    # Tablio asks Windows for the home folder and gets the real one.
+    real_paths: ["{{userhome}}/.tablio"]
+    vars: {config: "{{userhome}}/.tablio/connections.json"}
+    after_paste: ["key esc"]  # pasting works normally here
+    unavailable: {}
+    open: ["dclick 100 150", "wait 3", "click 450 61", "wait 0.5", "rclick 128 188", "wait 1", "click 190 214", "settle 1.5"]

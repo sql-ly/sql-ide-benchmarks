@@ -44,4 +44,31 @@ unavailable:
 platforms:
   linux: {verified: "0.142.0 on 2026-12-15"}
   windows:
-    server: ["{{app}}/whodb.exe"]
+    # On Windows 0.142.0 tries an encrypted connection even with SSL Mode "Disabled" (the default), and then cannot reach a server without encryption. PGSSLMODE is what its PostgreSQL library falls back on.
+    env: {WHODB_DISABLE_UPDATE_CHECK: "true", PGSSLMODE: disable}
+    kind: webview  # the Windows download is a desktop app, not a web server
+    server: []
+    launch: ["{{app}}/whodb.exe"]
+    open:  # the same steps as on Linux, 20 pixels lower because of the menu bar
+      - click 1755 1014
+      - wait 0.5
+      - click 1432 496
+      - type {{host}}
+      - click 1657 496
+      - key ctrl+a
+      - type {{port}}
+      - click 1379 566
+      - type {{user}}
+      - click 1593 566
+      - type {{password}}
+      - click 1492 636
+      - type {{database}}
+      - click 1541 771
+      - wait 3
+      - settle 1.5
+      - click 84 490
+      - wait 2
+      - settle 1
+    focus_editor: ["click 900 260"]
+    cancel: ["click 1854 361"]
+    focus_results: ["click 1050 590", "wait 5", "settle 1"]

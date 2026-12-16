@@ -12,6 +12,7 @@ import urllib.request
 from pathlib import Path
 
 import numpy as np
+import psutil
 
 from . import proxy
 from .catalog import recipe
@@ -47,6 +48,7 @@ class Session:
         self.r = recipe(tool)
         if self.r is None:
             raise ToolFailed("no recipe for this platform")
+        self.tool = tool = dict(tool, kind=self.r.get("kind", tool["kind"]))  # some web tools are a desktop app on Windows
         if mode == "full":
             for k, v in (self.r.get("full") or {}).items():
                 if k in ("env", "vars") and k in self.r:
@@ -253,6 +255,11 @@ class Session:
             self.tree.kill()
         for p in self.procs:
             if p.poll() is None:
+                for child in psutil.Process(p.pid).children(recursive=True):
+                    try:
+                        child.kill()
+                    except psutil.Error:
+                        pass
                 p.kill()
             p.wait(5)
 
