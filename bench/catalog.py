@@ -33,7 +33,10 @@ def recipe(tool, os_name=OS):
         return None
     merged = dict(r)
     for k, v in plat.items():
-        merged[k] = {**merged[k], **v} if isinstance(v, dict) and isinstance(merged.get(k), dict) else v
+        if isinstance(v, dict) and isinstance(merged.get(k), dict):  # null takes an entry of the shared part away
+            merged[k] = {a: b for a, b in {**merged[k], **v}.items() if b is not None}
+        else:
+            merged[k] = v
     return merged
 
 

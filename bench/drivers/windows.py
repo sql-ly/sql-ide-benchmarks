@@ -60,6 +60,10 @@ class Input(BaseInput):
                 t.geometry(f"{u.GetSystemMetrics(0)}x{u.GetSystemMetrics(1)}+0+0")
                 t.update()
                 self.curtain = u.GetAncestor(t.winfo_id(), 2)
+                # An ordinary window, not a tool window: when a splash screen closes, Windows activates the next ordinary window, and that must be this one.
+                u.ShowWindow(w.HWND(self.curtain), 0)
+                u.SetWindowLongW(w.HWND(self.curtain), -20, u.GetWindowLongW(w.HWND(self.curtain), -20) & ~0x80 | 0x40000)
+                u.ShowWindow(w.HWND(self.curtain), 5)
                 ready.set()
                 t.mainloop()
             threading.Thread(target=show, daemon=True).start()
@@ -69,11 +73,15 @@ class Input(BaseInput):
     def _front(self, h):
         """Windows lets a background process take the foreground only right after input, and may refuse a window that is brand new."""
         for _ in range(20):
+            # Alt is what Windows accepts for this. The key inside it, which no program uses, keeps the tool's menu bar from opening.
             self._send_key("alt", True)
+            for flags in (0, 2):
+                send(INPUT(1, _U(ki=KI(0xE8, 0, flags, 0, 0))))
             self._send_key("alt", False)
             u.SetForegroundWindow(w.HWND(h))
             time.sleep(0.1)
-            if u.GetForegroundWindow() == h:
+            front = u.GetForegroundWindow()
+            if front == h or front and u.GetAncestor(w.HWND(front), 3) == h:  # or a dialog of that window
                 return
         raise RuntimeError("the tool is not frontmost; refusing to send input to another window")
 
@@ -207,12 +215,23 @@ class Input(BaseInput):
         return found
 
     def arrange(self, pids):
+        for _ in range(5):
+            try:
+                return self._arrange(pids)
+            except RuntimeError:
+                if u.IsWindow(w.HWND(self.arranged)):
+                    raise
+                time.sleep(0.5)  # it was a splash screen, and it has closed by itself
+        raise RuntimeError("no window of the tool stays open")
+
+    def _arrange(self, pids):
         wins = self.windows(pids)
         if not wins:
             return False
         # The window in front, if it is a main window of the tool (a dialog has an owner). Otherwise the largest.
         front = u.GetForegroundWindow()
         h = front if any(x[0] == front for x in wins) and not u.GetWindow(w.HWND(front), 4) else max(wins, key=lambda x: x[2] * x[3])[0]
+        self.arranged = h
         u.ShowWindow(h, 9)
         # Windows 10 and 11 count an invisible resize border as part of the window. Place the visible part on the 1920x1080 area.
         r, v = w.RECT(), w.RECT()

@@ -411,7 +411,13 @@ def cmd_teardown(a):
     import shutil
     owned = STATE / "real-paths.json"
     for p in json.loads(owned.read_text()) if owned.exists() else []:  # profiles we created outside our own folder
-        shutil.rmtree(p, ignore_errors=True)
+        if p.startswith("HKCU\\"):
+            subprocess.run(["reg", "delete", p, "/f"], capture_output=True)
+        else:
+            shutil.rmtree(p, ignore_errors=True)
+    if OS == "windows":
+        from . import wincred
+        wincred.clear()
     shutil.rmtree(STATE, ignore_errors=True)
 
 

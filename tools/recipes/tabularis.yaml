@@ -77,3 +77,18 @@ platforms:
         c.execute("CREATE TABLE ui_state (key TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL, updated_at INTEGER NOT NULL)")
         c.execute("INSERT INTO ui_state VALUES ('tabularis:discord-callout-v2-dismissed', 'true', 1797395609146)")
         c.commit()
+    cancel: ["click 355 89"]
+    full:  # 30 pixels lower than on Linux, because of the title bar
+      open:
+        - "dclick 300 230"
+        - "wait 3"
+        - "settle 1"
+        - "click 1000 200"
+        - "paste SELECT * FROM rows_5k;"
+        - "key esc"
+        - "key ctrl+enter"
+        - "settle 2"
+        - "click 1680 453"
+        - "wait 1"
+        - "click 1524 631"
+        - "settle 2"

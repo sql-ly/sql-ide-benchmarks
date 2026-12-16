@@ -7,19 +7,20 @@ import sys
 import time
 from pathlib import Path
 
+import psutil
 from PIL import Image
 
 ROOT = Path(__file__).parent.parent
 S = ROOT / ".state"
 S.mkdir(exist_ok=True)
-log, shot, box = S / "pose.log", S / "shot.png", S / "do.txt"
+log, shot, box, pid = S / "pose.log", S / "shot.png", S / "do.txt", S / "pose.pid"
 
 
 def wait(words, secs):
     end = time.time() + secs
     while time.time() < end:
         t = log.read_text(encoding="utf8", errors="replace")[start:]
-        if any(w in t for w in words):
+        if any(w in t for w in words) or not psutil.pid_exists(int(pid.read_text())):
             break
         time.sleep(0.2)
     time.sleep(0.3)
@@ -36,9 +37,11 @@ cmd, args = sys.argv[1], sys.argv[2:]
 start = len(log.read_text(encoding="utf8", errors="replace")) if log.exists() else 0
 if cmd == "pose":
     shot.unlink(missing_ok=True)
+    (S / "shot.jpg").unlink(missing_ok=True)
     start = 0
-    subprocess.Popen([sys.executable, "-u", "-m", "bench", "pose", *args, "--dedicated"], cwd=ROOT, stdout=open(log, "w", encoding="utf8"), stderr=subprocess.STDOUT,
+    p = subprocess.Popen([sys.executable, "-u", "-m", "bench", "pose", *args, "--dedicated"], cwd=ROOT, stdout=open(log, "w", encoding="utf8"), stderr=subprocess.STDOUT,
                      env={**os.environ, "PYTHONUTF8": "1"}, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    pid.write_text(str(p.pid))
     wait(("ready", "Error", "Failed", "exited", "unknown"), 150)
     time.sleep(0.5)
 elif cmd == "do":

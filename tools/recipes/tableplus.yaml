@@ -16,4 +16,12 @@ focus_results: ["click 900 455"]
 last_row: ["key ctrl+end"]
 copy_all: ["key ctrl+a", "key ctrl+c"]
 full: {same_as_default: true}
-platforms: {linux: {verified: "27.5.0-406 on 2026-12-16"}}
+platforms:
+  linux: {verified: "27.5.0-406 on 2026-12-16"}
+  windows:
+    launch: ["{{programfiles}}/TablePlus/TablePlus.exe", "postgresql://{{user}}:{{password}}@{{host}}:{{port}}/{{database}}"]
+    open: ["click 321 28", "settle 1.5", "click 900 230", "paste SELECT 1;", "wait 0.5", "key ctrl+enter", "settle 1.5", "key esc", "click 900 230"]
+    # Here the process list is a panel inside the window; Esc closes it.
+    cancel: ["click 1630 456", "wait 1", "click 700 409", "wait 0.2", "click 1333 732"]
+    focus_editor: ["key esc", "click 900 230"]
+    focus_results: ["click 900 600"]

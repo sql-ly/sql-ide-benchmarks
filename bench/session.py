@@ -101,6 +101,9 @@ class Session:
         if OS == "windows":  # Windows refuses to name a profile folder that does not exist, and some tools then crash
             for d in ("Roaming", "Local/Temp", "LocalLow"):
                 (self.home / "AppData" / d).mkdir(parents=True)
+            # Private to this account, like a real profile.
+            subprocess.run(["icacls", str(self.home), "/inheritance:r", "/grant:r", f"{os.environ['USERNAME']}:(OI)(CI)F",
+                            "*S-1-5-18:(OI)(CI)F", "*S-1-5-32-544:(OI)(CI)F"], check=True, capture_output=True)
         if kept.exists():
             shutil.copytree(kept, self.home, dirs_exist_ok=True)
         for f in self.r.get("seed", []):
@@ -130,6 +133,19 @@ class Session:
                 owned.parent.mkdir(parents=True, exist_ok=True)
                 owned.write_text(json.dumps(ours))
             shutil.rmtree(p, ignore_errors=True)
+        for raw in self.r.get("real_registry", []):  # the same for tools that keep their settings under HKEY_CURRENT_USER
+            if not raw.lower().startswith("software\\") or raw.count("\\") < 1:
+                raise ToolFailed(f"refusing to manage registry key {raw}")
+            name = "HKCU\\" + raw
+            there = subprocess.run(["reg", "query", name], capture_output=True).returncode == 0
+            if name not in ours:
+                if there:
+                    raise ToolFailed(f"{name} already exists. It looks like a real {self.tool['name']} profile, and the benchmark "
+                                     "would delete it. Use a fresh login or VM.")
+                ours.append(name)
+                owned.write_text(json.dumps(ours))
+            if there:
+                subprocess.run(["reg", "delete", name, "/f"], check=True, capture_output=True)
 
     def env(self):
         e = dict(os.environ, HOME=str(self.home), XDG_CONFIG_HOME=str(self.home / ".config"),

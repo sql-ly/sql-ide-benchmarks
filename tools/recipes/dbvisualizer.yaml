@@ -1,5 +1,61 @@
-# Unfinished. It needs Java 25 or later on the PATH (the Linux archive has no Java of its own), and the first start asks to accept the End User License Agreement.
-launch: ["{{app}}/DbVisualizer/dbvisgui.sh"]
+# The first start asks to accept the End User License Agreement. The seeded settings answer it (VersionEULA), so running this recipe means that you accept
+# the agreement: read it first, in doc/EULA.html of the program folder. They also pick the Free edition, no usage statistics and no update check.
+keep: [.dbvis/drivers]
+vars: {rows: "20000"}  # its own default for the most rows of a result
+seed:
+  - path: .dbvis/config263/dbvis.xml
+    text: |
+      <?xml version="1.0" encoding="UTF-8"?>
+      <DbVisualizer>
+        <General>
+          <CheckForUpdateAutoDownload>false</CheckForUpdateAutoDownload>
+          <CheckForUpdateInterval>never</CheckForUpdateInterval>
+          <CommanderMaxRows>{{rows}}</CommanderMaxRows>
+          <TelemetryPrefs>{"collectUsage":false,"reportErrors":false}</TelemetryPrefs>
+          <VersionEULA>2026-03-04</VersionEULA>
+        </General>
+      </DbVisualizer>
+  - path: .dbvis/config263/connections/connections_index
+    text: |
+      {"id":"GBwevAfUVvOMVqrox4u8u","type":"meta"}
+      {"id":"dlU3FxuRKUbpjXM2nCsW4","type":"connection","order":0.0}
+  - path: .dbvis/config263/connections/connection_dlu3fxurkubpjxm2ncsw4_0538ca.xml
+    text: |
+      <?xml version='1.0' encoding='UTF-8'?>
+      <Object id="dlU3FxuRKUbpjXM2nCsW4" type="connection">
+        <Properties>
+          <Property key="Alias">Bench</Property>
+          <Property key="AutoDetectType">true</Property>
+          <Property key="DatabaseType">postgresql</Property>
+          <Property key="Notes"></Property>
+          <Property key="SettingsFormat">URL</Property>
+          <Property key="SshEnabled">false</Property>
+          <Property key="Url">jdbc:postgresql://{{host}}:{{port}}/{{database}}?user={{user}}&amp;password={{password}}</Property>
+          <Property key="UrlFormat">0</Property>
+        </Properties>
+        <References>
+          <Reference type="driver">
+            <Properties>
+              <Property key="label">PostgreSQL</Property>
+              <Property key="template">postgresql</Property>
+            </Properties>
+          </Reference>
+        </References>
+      </Object>
 engines:
   postgres: {}
-platforms: {linux: {}}
+open: ["wait 10", "arrange", "wait 1", "dclick 125 141", "wait 4", "click 1021 927", "wait 12", "key ctrl+t", "wait 2", "settle 1.5"]
+focus_editor: ["click 900 500"]
+after_paste: ["key esc"]
+run: ["key ctrl+enter"]
+cancel: ["click 542 113"]
+focus_results: ["click 900 871"]
+last_row: ["key ctrl+end"]
+copy_all: ["key ctrl+a", "key ctrl+c"]
+full: {vars: {rows: "-1"}}
+# On Linux it needs Java 25 or later on the PATH: the archive has no Java of its own.
+platforms:
+  linux:
+    launch: ["{{app}}/DbVisualizer/dbvisgui.sh"]
+  windows:
+    launch: ["{{programfiles}}/DbVisualizer/dbvis.exe"]

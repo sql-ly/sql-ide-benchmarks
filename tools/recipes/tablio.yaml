@@ -55,5 +55,6 @@ platforms:
     real_paths: ["{{userhome}}/.tablio"]
     vars: {config: "{{userhome}}/.tablio/connections.json"}
     after_paste: ["key esc"]  # pasting works normally here
-    unavailable: {}
+    unavailable: {E2: null, E3: null, E4: null, E5: null, E6: null, E7: null}
     open: ["dclick 100 150", "wait 3", "click 450 61", "wait 0.5", "rclick 128 188", "wait 1", "click 190 214", "settle 1.5"]
+    cancel: ["click 419 101"]

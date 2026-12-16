@@ -39,4 +39,17 @@ unavailable:
   E2: "its SQL editor ignores pasted text"
   E6: "its SQL editor ignores pasted text"
   E7: "its SQL editor has no way to select all the text"
-platforms: {linux: {verified: "0.7.0 on 2026-12-16"}}
+platforms:
+  linux: {verified: "0.7.0 on 2026-12-16"}
+  windows:
+    launch: ["{{app}}/lazysql.exe", -no-telemetry, -config, "{{home}}/lazysql.toml", "{{scheme}}://{{user}}:{{password}}@{{host}}:{{port}}/{{database}}{{extra}}"]
+    seed:
+      - path: lazysql.toml
+        text: |
+          [application]
+          DisableUpdateCheck = true
+      - path: from-clipboard.cmd
+        text: |
+          @powershell -NoProfile -Command "[IO.File]::WriteAllText('%~1', (Get-Clipboard -Raw))"
+    seed_command: []
+    env: {SQL_EDITOR: "{{home}}/from-clipboard.cmd"}

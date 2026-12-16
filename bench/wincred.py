@@ -1,6 +1,7 @@
 """Puts this benchmark's throwaway password into Windows Credential Manager, for tools that read it only from there.
 
-    python -m bench.wincred put <target> <user> <password>        python -m bench.wincred clear"""
+    python -m bench.wincred put <target> <user> <password>        python -m bench.wincred clear
+    python -m bench.wincred own <target>      for an entry the tool makes itself: starts without it, and removes it at teardown"""
 import ctypes
 import json
 import sys
@@ -30,11 +31,20 @@ def exists(target):
     return False
 
 
-def put(target, user, password):
+def claim(target):
     if exists(target) and target not in mine():
         raise SystemExit(f"a saved password named {target!r} already exists and is not from this benchmark")
     MINE.parent.mkdir(parents=True, exist_ok=True)
     MINE.write_text(json.dumps(sorted({*mine(), target})))
+
+
+def own(target):
+    claim(target)
+    api.CredDeleteW(target, 1, 0)
+
+
+def put(target, user, password):
+    claim(target)
     blob = password.encode("utf-16-le")
     c = CREDENTIAL(Type=1, TargetName=target, Size=len(blob), Blob=blob, Persist=1, UserName=user)  # persists for this login only
     if not api.CredWriteW(ctypes.byref(c), 0):
@@ -49,4 +59,4 @@ def clear():
 
 
 if __name__ == "__main__":
-    put(*sys.argv[2:]) if sys.argv[1] == "put" else clear()
+    {"put": put, "own": own, "clear": clear}[sys.argv[1]](*sys.argv[2:])

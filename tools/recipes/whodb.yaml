@@ -46,6 +46,7 @@ platforms:
   windows:
     # On Windows 0.142.0 tries an encrypted connection even with SSL Mode "Disabled" (the default), and then cannot reach a server without encryption. PGSSLMODE is what its PostgreSQL library falls back on.
     env: {WHODB_DISABLE_UPDATE_CHECK: "true", PGSSLMODE: disable}
+    keep: [AppData/Local/baml]
     kind: webview  # the Windows download is a desktop app, not a web server
     server: []
     launch: ["{{app}}/whodb.exe"]
@@ -70,5 +71,5 @@ platforms:
       - wait 2
       - settle 1
     focus_editor: ["click 900 260"]
-    cancel: ["click 1854 361"]
+    cancel: ["click 1852 391"]
     focus_results: ["click 1050 590", "wait 5", "settle 1"]

@@ -326,6 +326,7 @@
   engines: [postgres, mysql, mariadb, mssql, sqlite]
   install:
     windows: {winget: PremiumSoft.NavicatPremiumLite}
+  skip: "its licence forbids publishing benchmark results of the Lite edition without written permission, and it only opens after signing in with a Navicat account"
 - id: postico
   name: Postico 2
   kind: native

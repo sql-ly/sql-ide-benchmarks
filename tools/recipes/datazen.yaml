@@ -138,3 +138,26 @@ platforms:
       - "settle 1.5"
       - "click 732 258"
       - "settle 1.5"
+    unavailable: # a normal profile and the app's own debug log gave the same picture: the rows arrive, then the app reports an error without a cause
+      Q1: &broken "version 0.3.0 for Windows answers every query with \"failed: sqlError\""
+      F1: *broken
+      Q2: *broken
+      F2: *broken
+      Q3: *broken
+      F3: *broken
+      Q4: *broken
+      F4: *broken
+      Q5: *broken
+      F5: *broken
+      R1: *broken
+      R2: *broken
+      R3: *broken
+      R4: *broken
+      R5: *broken
+      R6: *broken
+      G1: *broken
+      G2: *broken
+      G3: *broken
+      M1: *broken
+      M2: *broken
+      M3: *broken

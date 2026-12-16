@@ -53,4 +53,49 @@ focus_results: ["click 1150 832"]
 full: {same_as_default: true}
 # The green "Successfully run" message in the bottom right corner, which closes itself after 3 seconds. Its left edge moves with the length of the text.
 ignore: ["1300 1021 602 40"]
-platforms: {linux: {verified: "9.20 on 2026-12-16"}}
+platforms:
+  linux: {verified: "9.20 on 2026-12-16"}
+  windows:  # the packaged desktop app, which brings its own browser window and Python server
+    kind: electron
+    server: []
+    url: ""
+    launch: ["{{localappdata}}/Programs/pgAdmin 4/runtime/pgAdmin4.exe"]
+    vars: {web: "{{localappdata}}/Programs/pgAdmin 4/web"}
+    seed:
+      - path: config_distro.py
+        text: |
+          SERVER_MODE = False
+          HELP_PATH = '../../../docs/en_US/html/'
+          DEFAULT_BINARY_PATHS = {'pg': '$DIR/../runtime', 'ppas': ''}
+          MASTER_PASSWORD_REQUIRED = False
+          USE_OS_SECRET_STORAGE = False
+          UPGRADE_CHECK_ENABLED = False
+      - path: servers.json
+        text: |
+          {"Servers": {"1": {"Name": "bench", "Group": "Servers", "Host": "{{host}}", "Port": {{port}}, "MaintenanceDB": "{{database}}", "Username": "{{user}}"}}}
+    seed_command:
+      - "{{python}}"
+      - -c
+      - |
+        import os, subprocess
+        os.environ["PATH"] = r"{{localappdata}}/Programs/pgAdmin 4/runtime;" + os.environ["PATH"]
+        py, setup = r"{{localappdata}}/Programs/pgAdmin 4/python/python.exe", r"{{web}}/setup.py"
+        subprocess.run([py, setup, "setup-db"], check=True)
+        subprocess.run([py, setup, "load-servers", r"{{home}}/servers.json"], check=True)
+    open:
+      - wait 20
+      - arrange  # a splash window comes first
+      - wait 1
+      - dclick 100 102
+      - wait 2
+      - type {{password}}
+      - key enter
+      - wait 4
+      - click 87 150
+      - wait 2
+      - click 172 174
+      - wait 3
+      - click 274 72
+      - wait 4
+      - settle 1
+    cancel: ["click 775 138"]
