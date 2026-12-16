@@ -1,2 +1,24 @@
 launch: ["{{app}}/squashfs-root/dbgate", "--no-sandbox", "--remote-debugging-port={{cdp}}", "--remote-allow-origins=http://127.0.0.1:{{cdp}}"]
+seed:
+  - path: .dbgate/connections.jsonl
+    text: |
+      {"_id": "bench", "displayName": "bench", "engine": "{{driver}}", "server": "{{host}}", "port": "{{port}}", "user": "{{user}}", "password": "{{password}}", "passwordMode": "saveRaw", "defaultDatabase": "{{database}}", "singleDatabase": true}
+engines:
+  postgres: {driver: postgres@dbgate-plugin-postgres}
+open:
+  - js document.querySelector("input[value^=No]").click()
+  - wait 0.5
+  - dclick 115 102
+  - wait 2
+  - settle 1.5
+  - key ctrl+t
+  - wait 1
+focus_editor: ["click 1200 400"]
+after_paste: ["key esc"]
+run: ["key ctrl+enter"]
+cancel: ["click 505 102"]
+focus_results: ["click 1300 838"]
+# No last_row and no copy_all: the grid loads 100 rows at a time while scrolling, so Ctrl+End stops at row 100 and Ctrl+A then Ctrl+C copies 100 rows.
+# The toolbar says "Unlimited rows". Every row is spooled to a file and the grid reads it back page by page.
+full: {same_as_default: true}
 platforms: {linux: {}}
