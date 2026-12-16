@@ -181,6 +181,17 @@ class Session:
         self.sampler.start()
         return t0
 
+    def program(self):
+        """What really ran, read from the program file itself. An app can update itself after it was installed."""
+        for p in self.tree.procs():
+            try:
+                exe = p.exe()
+            except Exception:
+                continue
+            if Path(exe).name.lower() not in ("conhost.exe", "cmd.exe"):
+                return {"program": Path(exe).name, "program_version": file_version(exe)}
+        return {}
+
     def _wait_http(self, url, timeout=90):
         end = time.time() + timeout
         while time.time() < end:
@@ -490,6 +501,23 @@ class Session:
         with mss.mss() as s:
             i = s.grab({"left": 0, "top": 0, "width": WIDTH, "height": HEIGHT})
             mss.tools.to_png(i.rgb, i.size, output=str(path))
+
+
+def file_version(path):
+    """The version stamped into a Windows program, or None."""
+    if OS != "windows":
+        return None
+    import ctypes
+    v = ctypes.windll.version
+    n = v.GetFileVersionInfoSizeW(str(path), None)
+    if not n:
+        return None
+    buf, at, size = ctypes.create_string_buffer(n), ctypes.c_void_p(), ctypes.c_uint()
+    v.GetFileVersionInfoW(str(path), 0, n, buf)
+    if not v.VerQueryValueW(buf, "\\", ctypes.byref(at), ctypes.byref(size)):
+        return None
+    f = ctypes.cast(at, ctypes.POINTER(ctypes.c_uint32))
+    return f"{f[2] >> 16}.{f[2] & 0xffff}.{f[3] >> 16}.{f[3] & 0xffff}"
 
 
 def browser():

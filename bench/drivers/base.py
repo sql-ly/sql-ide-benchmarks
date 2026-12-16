@@ -41,6 +41,9 @@ class BaseInput:
     def flush(self):
         pass
 
+    def display_info(self):
+        return {}
+
     def display_problems(self):
         """Reasons this display does not meet the 1920x1080 at 100% rule."""
         return []

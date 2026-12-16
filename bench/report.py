@@ -108,8 +108,14 @@ def write(folder):
         L += [f"The screen was sampled every {median(caps):.0f} ms (median), so paint, frame and key times are accurate to about that much. "
               "Do not read anything into smaller differences.", ""]
     used = sorted({r["tool"] for r in rows}, key=lambda i: names[i]["name"].lower())
-    L += ["| Tool | Version | Built with |", "| --- | --- | --- |"]
-    L += [f"| {names[i]['name']} | {next(r['version'] for r in rows if r['tool'] == i)} | {names[i]['kind']} |" for i in used] + [""]
+    other = {"Database": env.get("server"), "Graphics": env.get("gpu") and f"{env['gpu']}, driver {env['gpu_driver']}, {env['refresh_hz']} Hz",
+             "Python": env.get("python"), "Benchmark": env.get("benchmark")}
+    L += ["## Versions", "", "| Tool | Version installed | Version the program reports | Built with |", "| --- | --- | --- | --- |"]
+    for i in used:
+        mine = [r for r in rows if r["tool"] == i]
+        say = lambda k: ", ".join(sorted({str(r[k]) for r in mine if r.get(k)})) or "-"
+        L.append(f"| {names[i]['name']} | {say('version')} | {say('program_version')} | {names[i]['kind']} |")
+    L += [""] + [f"- {k}: {v}" for k, v in other.items() if v] + [""]
     shown = [f for f in LABEL if any(f in columns(r["test"]) for r in rows)]
     L += ["## What the numbers mean", "", *explain.stat_table(shown, label), "",
           "**Feels like** puts a result into words using the same limits for every tool. They are rules of thumb, not measurements:", "",

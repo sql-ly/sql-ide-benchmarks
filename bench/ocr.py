@@ -5,6 +5,7 @@ import shutil
 import subprocess
 from functools import lru_cache
 
+from .config import OS
 from .datagen import FIRST, LAST
 
 BAD = re.compile(r"heap space|out of memory|outofmemory|not enough memory|memory limit|query failed|allocation fail|aw, snap", re.I)
@@ -13,10 +14,41 @@ DATA = re.compile("|".join(FIRST + LAST) + r"|example\.com", re.I)
 
 @lru_cache
 def available():
-    return shutil.which("tesseract") is not None
+    """Tesseract, or on Windows the text recognition that is part of the system."""
+    if shutil.which("tesseract"):
+        return True
+    try:
+        return OS == "windows" and _windows_engine() is not None
+    except ImportError:
+        return False
+
+
+def _windows_engine():
+    from winrt.windows.globalization import Language
+    from winrt.windows.media.ocr import OcrEngine
+    return OcrEngine.try_create_from_language(Language("en-US")) or OcrEngine.try_create_from_user_profile_languages()
+
+
+def _read_windows(png):
+    import asyncio
+
+    from PIL import Image
+    from winrt.windows.graphics.imaging import BitmapPixelFormat, SoftwareBitmap
+    from winrt.windows.storage.streams import DataWriter
+    i = Image.open(png).convert("RGBA")
+    i = i if i.width > 2000 else i.resize((i.width * 2, i.height * 2), Image.LANCZOS)  # it misses small text at normal size
+    w = DataWriter()
+    w.write_bytes(i.tobytes("raw", "BGRA"))
+    bitmap = SoftwareBitmap.create_copy_from_buffer(w.detach_buffer(), BitmapPixelFormat.BGRA8, i.width, i.height)
+
+    async def go():
+        return await _windows_engine().recognize_async(bitmap)
+    return "\n".join(line.text for line in asyncio.run(go()).lines)
 
 
 def read(png):
+    if not shutil.which("tesseract"):
+        return _read_windows(png)
     r = subprocess.run(["tesseract", str(png), "-", "--psm", "11"], capture_output=True, text=True, timeout=120, errors="replace",
                        env={**os.environ, "OMP_THREAD_LIMIT": "2"})
     return r.stdout

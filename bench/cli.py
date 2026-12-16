@@ -4,6 +4,7 @@ import json
 import os
 import platform
 import random
+import shutil
 import signal
 import subprocess
 import sys
@@ -103,10 +104,32 @@ def environment(inp):
     from . import ocr
     from .metrics import MEM_METHOD
     if not ocr.available():
-        problems.append("tesseract is not installed, so nobody checked that the rows were really on screen")
+        problems.append("no text recognition is installed, so nobody checked that the rows were really on screen")
     return {"os": OS, "os_version": platform.platform(), "arch": config.ARCH, "cpu": cpu, "cores": os.cpu_count(),
             "ram_gb": round(psutil.virtual_memory().total / 2**30, 1), "container": config.IN_CONTAINER,
-            "memory_metric": MEM_METHOD, "display": "1920x1080", "caveats": problems}
+            "memory_metric": MEM_METHOD, "display": "1920x1080", "caveats": problems, **versions(), **inp.display_info()}
+
+
+def versions():
+    """Everything besides the tool itself that can change a number."""
+    import importlib.metadata
+    git = subprocess.run(["git", "-C", str(config.ROOT), "describe", "--always", "--dirty"], capture_output=True, text=True) if shutil.which("git") else None
+    return {"benchmark": os.environ.get("BENCH_COMMIT") or (git.stdout.strip() if git else "") or "unknown", "python": platform.python_version(),
+            "packages": {n: importlib.metadata.version(n) for n in ("mss", "numpy", "psutil")}}
+
+
+def server_version(engine):
+    """Asked of the server itself, because an image tag such as postgres:17 moves."""
+    if engine == "postgres":
+        import pg8000.native
+        host, port = config.upstream(engine)
+        c = pg8000.native.Connection(config.USER, host, config.DATABASE, port, config.PASSWORD)
+        try:
+            return "PostgreSQL " + c.run("SHOW server_version")[0][0]
+        finally:
+            c.close()
+    import yaml
+    return yaml.safe_load(config.COMPOSE.read_text())["services"][config.ENGINES[engine][0]]["image"]
 
 
 def cmd_run(a):
@@ -125,7 +148,7 @@ def cmd_run(a):
     out.mkdir(parents=True, exist_ok=True)
     proxy = start_proxy()
     from .drivers import Input
-    env = environment(Input())
+    env = {**environment(Input()), "server": server_version(a.engine)}
     if env["caveats"] and not a.allow_caveats and not config.IN_CONTAINER:
         proxy.kill()
         raise SystemExit("not a fair setup:\n  " + "\n  ".join(env["caveats"]) + "\nFix it, or add --allow-caveats.")
@@ -181,6 +204,12 @@ def run_tool(tool, tests, mode, rep, a, emit, out):
             s.reset_profile()
         s.launch()
         s.open()
+        seen.update(s.program())
+
+    seen, plain = {}, emit
+
+    def emit(tool, test, rep, **data):
+        plain(tool, test, rep, **({} if data.get("skipped") else seen), **data)
 
     first = Session(tool, a.engine, mode)
     full = (tool["recipe"].get("full") or {}) | ((tool["recipe"].get("platforms", {}).get(OS) or {}).get("full") or {})

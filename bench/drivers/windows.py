@@ -134,6 +134,14 @@ class Input(BaseInput):
             raise RuntimeError("the tool is not frontmost; refusing to send input to another window")
         return True
 
+    def display_info(self):
+        import json
+        import subprocess
+        ask = ("Get-CimInstance Win32_VideoController | Where-Object CurrentRefreshRate | Select-Object -First 1 "
+               "Name,DriverVersion,CurrentRefreshRate | ConvertTo-Json")
+        d = json.loads(subprocess.run(["powershell", "-NoProfile", "-Command", ask], capture_output=True, text=True).stdout or "{}")
+        return {"gpu": d.get("Name"), "gpu_driver": d.get("DriverVersion"), "refresh_hz": d.get("CurrentRefreshRate")}
+
     def display_problems(self):
         out, size = [], (u.GetSystemMetrics(0), u.GetSystemMetrics(1))
         if size != (WIDTH, HEIGHT):
