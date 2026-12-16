@@ -1,9 +1,28 @@
-# Retired by Microsoft in February 2026, but still widely installed.
-launch: ["{{programfiles}}/Azure Data Studio/azuredatastudio.exe", "--user-data-dir={{home}}/data", "--extensions-dir={{home}}/extensions", --disable-updates, --skip-welcome, --skip-release-notes, --disable-telemetry, "--server={{host}},{{port}}", "--database={{database}}", --authenticationType=SqlLogin, "--user={{user}}"]
+# Retired by Microsoft in February 2026, but still widely installed. SQL Server only here; PostgreSQL needs an extension.
+launch: ["{{programfiles}}/Azure Data Studio/azuredatastudio.exe", "--user-data-dir={{home}}/data", "--extensions-dir={{home}}/extensions", --disable-updates, --skip-welcome, --skip-release-notes, --disable-telemetry]
 engines: {mssql: {}}
 seed:
   - path: data/User/settings.json
     text: '{"update.mode": "none", "telemetry.telemetryLevel": "off", "workbench.enablePreviewFeatures": false, "workbench.startupEditor": "none"}'
-open: ["wait 20"]
+open:
+  - wait 8
+  - "key ctrl+n"
+  - wait 4
+  - "click 188 85"  # Connect
+  - wait 3
+  - "click 1665 741"  # Connection String
+  - wait 1
+  - "click 1738 935"
+  - "paste Server={{host}},{{port}};Database={{database}};User Id={{user}};Password={{password}};Encrypt=False;TrustServerCertificate=True"
+  - wait 1
+  - "click 1773 1053"
+  - wait 7
+focus_editor: ["click 1000 300"]
+after_paste: ["key esc"]
 run: ["key f5"]
+cancel: ["click 130 85"]
+focus_results: ["click 600 800"]
+last_row: ["key ctrl+end"]
+copy_all: ["key ctrl+a", "key ctrl+c"]
+full: {same_as_default: true}
 platforms: {windows: {}}
