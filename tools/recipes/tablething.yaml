@@ -1,5 +1,6 @@
 # A paid tool with a 7 day trial. It records the first launch in ~/.tablething, and that file has to survive the profile reset: deleting it would restart the trial before every test. After 7 days the tool needs a licence.
 keep: [.tablething]
+# No setting turns the update check off.
 engines:
   postgres: {}
 launch: ["{{app}}/usr/bin/tablething-app"]

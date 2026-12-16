@@ -1,3 +1,7 @@
+# Turns the update check off.
+seed:
+  - path: .tableplus/settings/settings.json
+    text: '{"disable-update-notification": true}'
 launch: ["{{app}}/opt/tableplus/tableplus", "postgresql://{{user}}:{{password}}@{{host}}:{{port}}/{{database}}"]
 engines:
   postgres: {}
@@ -6,11 +10,10 @@ open: ["click 356 31", "settle 1.5", "click 900 230", "paste SELECT 1;", "wait 0
 focus_editor: ["ifwindow Process List | click 1356 204 | wait 0.5", "click 900 230"]
 after_paste: ["key esc"]
 run: ["key ctrl+enter"]
-# Cancel does not stop the query. It opens the server's process list, where the query has to be picked and killed.
-cancel: ["click 1542 315", "window Process List", "wait 0.5", "click 800 252", "wait 0.2", "click 1252 857"]
+# Cancel does not stop the query. It opens the server's process list, where the query has to be picked and killed. The list shows the newest active query first, whoever runs it, so nothing else may use the server during R6.
+cancel: ["click 1542 324", "window Process List", "wait 0.5", "click 800 252", "wait 0.2", "click 1252 857"]
 focus_results: ["click 900 455"]
 last_row: ["key ctrl+end"]
 copy_all: ["key ctrl+a", "key ctrl+c"]
 full: {same_as_default: true}
-# Not verified: R6 has not passed through the benchmark with these cancel steps yet.
-platforms: {linux: {}}
+platforms: {linux: {verified: "27.5.0-406 on 2026-12-16"}}

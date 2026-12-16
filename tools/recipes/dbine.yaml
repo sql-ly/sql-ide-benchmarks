@@ -1,5 +1,7 @@
 engines:
   postgres: {}
+# Stops automatic updates. The tool still checks at start and every 6 hours, and nothing turns the notice about a newer version off.
+env: {DBINE_AUTO_UPDATE: "0"}
 launch: ["{{app}}/usr/bin/dbine"]
 open:
   - "wait 5"
@@ -35,9 +37,11 @@ open:
   - "wait 2"
   - "settle 1"
   - "click 61 99"
-  - "wait 2"
+  - "wait 3"
+  - "settle 1.5"
   - "rclick 120 143"
   - "wait 1"
+  - "settle 1"
   - "click 172 160"
   - "settle 1.5"
 focus_editor: ["click 1000 300"]
@@ -82,13 +86,15 @@ full:  # The same steps, then "All" in the status bar's "Maximum rows per result
     - "wait 2"
     - "settle 1"
     - "click 61 99"
-    - "wait 2"
+    - "wait 3"
+    - "settle 1.5"
     - "rclick 120 143"
     - "wait 1"
+    - "settle 1"
     - "click 172 160"
     - "settle 1.5"
     - "click 1441 1071"
     - "wait 1"
     - "click 703 181"
     - "settle 1"
-platforms: {linux: {verified: "1.9.0 on 2026-12-15"}}
+platforms: {linux: {verified: "1.9.0 on 2026-12-16"}}

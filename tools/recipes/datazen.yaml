@@ -1,9 +1,9 @@
 engines:
   postgres: {}
-# Skips the first-run wizard.
+# Skips the first-run wizard and keeps the update check off.
 seed:
   - path: .local/share/com.tbeasy.datazen/settings.json
-    text: '{"onboarding": {"completed": true, "version": 1}}'
+    text: '{"onboarding": {"completed": true, "version": 1}, "checkForUpdatesOnStartup": false}'
 # DataZen refuses to work when it cannot tell who is logged in. A desktop session always sets USER and the container does not; bench is the real account.
 env: {USER: bench, LOGNAME: bench}
 launch: ["{{app}}/usr/bin/datazen_desktop"]

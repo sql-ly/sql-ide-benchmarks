@@ -1,3 +1,7 @@
+# Turns the update check off.
+seed:
+  - path: .config/heidisql/settings.json
+    text: '{"Updatecheck": false}'
 launch: ["{{app}}/heidisql", "-n", "8", "-h", "{{host}}", "-P", "{{port}}", "-u", "{{user}}", "-p", "{{password}}", "--databases={{database}}"]
 engines:
   postgres: {}

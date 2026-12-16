@@ -3,7 +3,7 @@ vars:
   plugins: .local/share/tabularis/plugins/drivers
 seed:
   - path: .config/tabularis/config.json
-    text: '{"showWelcome": false, "activeExternalDrivers": ["postgresql"]}'
+    text: '{"showWelcome": false, "checkForUpdates": false, "autoCheckUpdatesOnStartup": false, "activeExternalDrivers": ["postgresql"]}'
   - path: .config/tabularis/connections.json
     text: |
       {"groups": [], "connections": [{"id": "11111111-1111-4111-8111-111111111111", "name": "Bench", "params": {"driver": "postgresql",

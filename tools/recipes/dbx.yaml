@@ -1,3 +1,15 @@
+# DBX looks for updates, downloads and installs them by itself. All of that is turned off.
+seed_command:
+  - "{{python}}"
+  - -c
+  - |
+    import json, os, sqlite3
+    d = "{{home}}/.local/share/com.dbx.app"
+    os.makedirs(d, exist_ok=True)
+    c = sqlite3.connect(d + "/dbx.db")
+    c.execute("CREATE TABLE app_state (key TEXT PRIMARY KEY, value_json TEXT NOT NULL)")
+    c.execute("INSERT INTO app_state VALUES ('editor_settings', ?)", [json.dumps({"updateNotificationsEnabled": False, "autoDownloadUpdates": False, "autoUpdateApp": False, "autoUpdateDrivers": False, "autoUpdateJdbc": False, "autoUpdateMcp": False, "autoUpdatePlugins": False})])
+    c.commit()
 engines:
   postgres: {}
 launch: ["{{app}}/usr/bin/dbx"]
@@ -34,6 +46,6 @@ full:
       os.makedirs(d, exist_ok=True)
       c = sqlite3.connect(d + "/dbx.db")
       c.execute("CREATE TABLE app_state (key TEXT PRIMARY KEY, value_json TEXT NOT NULL)")
-      c.execute("INSERT INTO app_state VALUES ('editor_settings', ?)", [json.dumps({"pageSize": 1000000, "queryResultMaxRowsEnabled": False})])
+      c.execute("INSERT INTO app_state VALUES ('editor_settings', ?)", [json.dumps({"pageSize": 1000000, "queryResultMaxRowsEnabled": False, "updateNotificationsEnabled": False, "autoDownloadUpdates": False, "autoUpdateApp": False, "autoUpdateDrivers": False, "autoUpdateJdbc": False, "autoUpdateMcp": False, "autoUpdatePlugins": False})])
       c.commit()
-platforms: {linux: {verified: "0.6.81-beta.20261214.1 on 2026-12-15"}}
+platforms: {linux: {verified: "0.6.81 on 2026-12-16"}}

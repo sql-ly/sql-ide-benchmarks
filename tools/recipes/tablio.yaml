@@ -1,3 +1,4 @@
+# Has no update check and no setting for one.
 seed:
   - path: .tablio/connections.json
     text: |
@@ -20,7 +21,7 @@ open:
   - "click 190 230"
   - "settle 1.5"
 focus_editor: ["click 1000 250"]
-# The Linux build's editor ignores Ctrl+V for text copied in another program, but accepts text copied inside Tablio. The query is
+# Here the editor ignores Ctrl+V for text copied in another program, but accepts text copied inside Tablio. The query is
 # therefore pasted into the object filter, cut, and pasted again. Script tests (E2 to E7) cannot use this: the filter is one line.
 after_paste:
   - "click 130 117"
@@ -38,4 +39,11 @@ cancel: ["click 460 110"]
 focus_results: ["click 1000 800"]
 copy_all: ["key ctrl+a", "key ctrl+c"]
 full: {unsupported: "keeps at most 50,000 rows of a result and has no setting for it"}
-platforms: {linux: {}}
+unavailable:
+  E2: "the editor refuses text copied from another program under this benchmark's clipboard, which may be the fault of that clipboard"
+  E3: "the editor refuses text copied from another program under this benchmark's clipboard, which may be the fault of that clipboard"
+  E4: "the editor refuses text copied from another program under this benchmark's clipboard, which may be the fault of that clipboard"
+  E5: "the editor refuses text copied from another program under this benchmark's clipboard, which may be the fault of that clipboard"
+  E6: "the editor refuses text copied from another program under this benchmark's clipboard, which may be the fault of that clipboard"
+  E7: "the editor refuses text copied from another program under this benchmark's clipboard, which may be the fault of that clipboard"
+platforms: {linux: {verified: "0.5.7 on 2026-12-16"}}
