@@ -274,17 +274,24 @@ def served(engine, reset=False):
                        " AND query !~* 'pg_stat|pg_catalog|information_schema'")[0][0])
 
 
+def short_on_wire(data, tier):
+    """Whether far less came over the wire than the rows weigh. None when we do not know their size."""
+    f = config.DATA / "bench_rows.csv"
+    return data["wire_mb"] * 1e6 < f.stat().st_size * TIERS[tier] / 5_000_000 * 0.6 if f.exists() else None
+
+
 def check_rows(engine, data, rows):
     """A fast time for a partial result is not a fast time. Flag any 'every row' test that did not fetch every row."""
     out = {}
     if "tier" not in data:
         return out
     n = TIERS[data["tier"]]
-    size = (config.DATA / "bench_rows.csv").stat().st_size * n / 5_000_000 if (config.DATA / "bench_rows.csv").exists() else None
     if rows is not None:
         out["rows_served"] = rows
     if data.get("must_fetch") and not data.get("timed_out"):
-        short = rows < n if rows is not None else (size and data["wire_mb"] * 1e6 < size * 0.6)
+        # The server's counter is exact, but another benchmark on the same server can reset it, so traffic can overrule it.
+        wire = short_on_wire(data, data["tier"])
+        short = wire if rows is None else rows < n and wire is not False
         if short:
             out["invalid"] = f"fetched {rows:,} of {n:,} rows" if rows is not None else "wire traffic is too small for every row"
     return out

@@ -39,6 +39,12 @@ The report gives the median of the valid runs with the minimum and maximum besid
 - **Missing is not slow.** If a tool has no key for something, the report says n/a.
 - **Failures are shown.** Crashes, time-outs and thrown-out runs stay in `raw.jsonl` and are listed under the table.
 
+## Trials and licences
+
+TableThing (7 days) and DbSchema (15 days of Pro) start a trial on first launch. Their recipes keep the licence state between tests, so a run never renews a trial. A new container or a teardown does start from zero, so finish a comparison within one trial and do not use teardown to get another. Say in a published result which edition was running.
+
+Some tools may not be redistributed. The runner image contains none of them: they are downloaded from their publishers into a Docker volume. Do not publish that volume.
+
 ## Data
 
 Rows come from a fixed integer generator, so everybody loads the same bytes; a unit test and `locks/data.json` hold the checksums. There are 13 columns of mixed types. The row sets hold 100, 5,000, 100,000, 1,000,000 and 5,000,000 rows, and the smaller ones are the first rows of the larger ones. `wide_5k` has 200 columns and `big_cells` holds 100 KB JSON documents. Only one database server runs at a time.

@@ -146,6 +146,16 @@ def test_resting_cpu_use_does_not_reopen_a_finished_result():
     assert resumed(1.6, 3, 25) and resumed(0.6, 3, 0) and not resumed(0.3, 3, 0)
 
 
+def test_a_reset_server_counter_does_not_reject_a_complete_fetch(tmp_path, monkeypatch):
+    from bench import cli
+    (tmp_path / "bench_rows.csv").write_bytes(b"x" * 5_000_000)  # one byte a row
+    monkeypatch.setattr(cli.config, "DATA", tmp_path)
+    full = {"tier": "1m", "must_fetch": 1_000_000, "wire_mb": 1.1, "timed_out": False}
+    assert "invalid" not in cli.check_rows("postgres", full, 0)
+    assert "invalid" in cli.check_rows("postgres", {**full, "wire_mb": 0.1}, 100_000)
+    assert "invalid" in cli.check_rows("mysql", {**full, "wire_mb": 0.1}, None)
+
+
 def rec(rep, **kw):
     return {"tool": "dbeaver", "version": "1", "engine": "postgres", "test": "F4", "rep": rep, **kw}
 

@@ -1,0 +1,75 @@
+launch: ["{{app}}/squashfs-root/AppRun"]
+# The driver is downloaded once, by the app itself.
+keep: [.chat2db-community/jdbc-lib]
+# The connection is seeded because the form, shown in an embedded browser, sometimes drops typed characters. Passwords are stored encrypted with a key file. This key is all zeros and the password below is Bench_2026x encrypted with it (AES-GCM), so nothing here is secret.
+seed:
+  - path: .config/chat2db-community/encryption.key
+    text: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\n"
+  - path: .chat2db-community/release/storage/datasource/datasource.json
+    text: '{"alias":"Bench","authenticationType":"1","driverConfig":{"custom":false,"defaultDriver":false,"jdbcDriver":"postgresql-42.5.1.jar","jdbcDriverClass":"org.postgresql.Driver"},"environmentId":1,"extendInfo":[],"host":"{{host}}","id":1797402010472999,"password":"AAAAAAAAAAAAAAAAjMIuXiU/WV41eL1KYeFkHmeZc2vsBUyS3z5+","port":"{{port}}","ssh":{"authenticationType":"password","hostName":"","localPort":"","password":"","port":"22","use":false,"userName":""},"storageType":"LOCAL","supportDatabase":false,"supportSchema":false,"type":"POSTGRESQL","url":"jdbc:postgresql://{{host}}:{{port}}/{{database}}","user":"{{user}}","watermarkContent":"","watermarkEnabled":false}'
+seed_command: [chmod, "600", "{{home}}/.config/chat2db-community/encryption.key"]
+engines:
+  postgres: {}
+open:
+  - "wait 12"
+  - "click 60 155"
+  - "wait 5"
+  - "click 84 178"
+  - "wait 3"
+  - "rclick 156 250"
+  - "wait 1"
+  - "click 240 276"
+  - "wait 3"
+  - "settle 1.5"
+# The wait is for the embedded browser, which loses a shortcut sent right after the keyboard focus moves.
+focus_editor: ["click 900 300", "wait 0.3"]
+run: ["key ctrl+enter"]
+# "Cancel Request", at the bottom right while a query runs.
+cancel: ["click 1554 1048"]
+focus_results: ["click 700 866"]
+# A moment after a click the editor takes the keyboard back, so click again, on another row because a selected cell ignores it.
+last_row: ["click 700 894", "key ctrl+Down"]
+# Ctrl+A goes to the editor, so select everything with the corner of the grid.
+copy_all: ["click 328 715", "key ctrl+c"]
+full:
+  # Results come in pages of 1,000 rows. The page size menu takes a custom number and remembers it; there is no "all" choice, so it is set above the largest table.
+  open:
+    - "wait 12"
+    - "click 60 155"
+    - "wait 5"
+    - "click 84 178"
+    - "wait 3"
+    - "rclick 156 250"
+    - "wait 1"
+    - "click 240 276"
+    - "wait 3"
+    - "settle 1.5"
+    - "click 900 300"
+    - "type SELECT 1;"
+    - "key ctrl+enter"
+    - "wait 4"
+    - "click 462 640"
+    - "wait 1.5"
+    - "click 520 975"
+    - "wait 0.5"
+    - "key ctrl+a"
+    - "type 10000000"
+    - "wait 0.5"
+    - "key enter"
+    - "wait 2"
+    - "key esc"
+    - "wait 1"
+    # Once more, because the embedded browser sometimes misses a click or a key while it is still starting.
+    - "click 462 640"
+    - "wait 1.5"
+    - "click 520 975"
+    - "wait 0.5"
+    - "key ctrl+a"
+    - "type 10000000"
+    - "wait 0.5"
+    - "key enter"
+    - "wait 2"
+    - "key esc"
+    - "wait 1"
+    - "settle 1.5"
+platforms: {linux: {verified: "5.3.9-beta.2 on 2026-12-16"}}

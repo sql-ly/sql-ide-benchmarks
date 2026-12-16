@@ -1,0 +1,20 @@
+launch: ["{{app}}/rainfrog", --url, "{{scheme}}://{{user}}:{{password}}@{{host}}:{{port}}/{{database}}"]
+engines:
+  postgres: {scheme: postgres}
+# The editor has vim modes and stays in normal mode between steps. Alt+2 is the editor, Alt+3 the results. The first Escape may only close the completion list.
+open: ["key alt+2"]
+focus_editor: ["key alt+2", "key esc", "key esc"]
+clear_editor: ["key esc", "key esc", "type gg", "type V", "type G", "type $", "type d"]
+# p in normal mode pastes the system clipboard. A terminal paste (Shift+Insert) also works but joins all lines into one.
+paste: p
+run: ["key F5"]
+cancel: ["type q"]
+doc_start: ["key esc", "key esc", "type gg"]
+doc_end: ["type G"]
+focus_results: ["key alt+3"]
+grid_scroll_key: pagedown
+last_row: ["type G"]
+# Y asks before copying every row; the second Y confirms.
+copy_all: ["type Y", "wait 0.2", "type Y"]
+full: {same_as_default: true}
+platforms: {linux: {verified: "0.4.7 on 2026-12-15"}}

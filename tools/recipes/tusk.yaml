@@ -1,2 +1,20 @@
 launch: ["{{app}}/usr/bin/tusk"]
-platforms: {linux: {}}
+seed:
+  - path: .local/share/tusk/connections.json
+    text: |
+      [{"engine": "{{engine}}", "name": "Bench", "host": "{{host}}", "port": {{port}}, "database": "{{database}}", "user": "{{user}}", "ssl": "Disable", "last_used": 1765000000}]
+# Tusk reads the password from the Secret Service.
+seed_command: [sh, -c, "printf %s '{{password}}' | secret-tool store --label=tusk service tusk-postgres username Bench target default application rust-keyring"]
+engines:
+  postgres: {}
+# Ctrl+1 opens the first recent connection, Ctrl+T a query tab.
+open: ["key ctrl+1", "wait 3", "key ctrl+t", "settle 1.5", "key ctrl+a", "key delete"]
+focus_editor: ["click 1200 220"]
+after_paste: ["key esc"]
+run: ["key ctrl+enter"]
+focus_results: ["click 1000 800"]
+# No cancel: a running query has no stop button or key, only the server process list.
+# No last_row: End goes to the last column. No copy_all: copy works in table tabs but does nothing in a query result.
+# The editor stops at 100,000 rows and has no setting for it, so the 100,000 row tests are complete and the larger ones are not.
+full: {same_as_default: true}
+platforms: {linux: {verified: "0.2.1 on 2026-12-15"}}

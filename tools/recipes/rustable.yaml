@@ -1,2 +1,23 @@
 launch: ["{{app}}/Rustable-linux-x86_64/rustable"]
-platforms: {linux: {}}
+seed:
+  - path: .local/share/rustable/app.ron
+    text: |
+      {
+          "workspace": "(saved_connections:(groups:[],profiles:[(id:(1),name:\"Bench\",group:None,environment:\"Local\",color:(44,111,80),connection:Postgres((host:\"{{host}}\",port:{{port}},database:\"{{database}}\",user:\"{{user}}\",tls:\"disable\",ssh:None)),remember_password:true)],next_id:2),connections_migrated:true)",
+      }
+# Rustable reads the password from the Secret Service.
+seed_command: [sh, -c, "printf %s '{{password}}' | secret-tool store --label=rustable service dev.rustable.app username connection-1-password"]
+engines:
+  postgres: {}
+# A connection opens in its own window, on a preview of the first table; Ctrl+T adds a query tab.
+open: ["click 560 111", "wait 1.5", "click 1425 490", "wait 4", "arrange", "settle 1.5", "key ctrl+t", "settle 1.5"]
+# Escape closes the list of running queries if it is open.
+focus_editor: ["key esc", "click 1000 300"]
+run: ["key ctrl+enter"]
+# Ctrl+. opens a list of running queries with ours selected; Ctrl+Enter there cancels it. The list takes a moment to load.
+cancel: ["key ctrl+.", "wait 0.3", "key ctrl+enter"]
+focus_results: ["click 800 800"]
+last_row: ["key end"]
+copy_all: ["key ctrl+a", "key ctrl+c"]
+full: {same_as_default: true}
+platforms: {linux: {verified: "0.5.5 on 2026-12-15"}}

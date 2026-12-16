@@ -1,0 +1,38 @@
+launch: ["{{app}}/lazysql", -no-telemetry, -config, "{{home}}/lazysql.toml", "{{scheme}}://{{user}}:{{password}}@{{host}}:{{port}}/{{database}}{{extra}}"]
+# lazysql 0.7.0 turns on bracketed paste but its SQL editor ignores pasted text, so nothing can be pasted into it. Ctrl+Space hands the query to the program in $SQL_EDITOR; this one fills the file from the clipboard. So E2 and E6 time that hand-over, not a paste.
+seed:
+  - path: lazysql.toml
+    text: |
+      [application]
+      DisableUpdateCheck = true
+  - path: from-clipboard.sh
+    text: |
+      #!/bin/sh
+      xclip -selection clipboard -o > "$1"
+seed_command: [chmod, "+x", "{{home}}/from-clipboard.sh"]
+env: {SQL_EDITOR: "{{home}}/from-clipboard.sh"}
+engines:
+  postgres: {scheme: postgres, extra: "?sslmode=disable"}
+open: ["key ctrl+e", "settle 1", "key esc"]
+# The editor has vim modes and stays in normal mode between steps. Escape closes the completion list, then leaves insert mode, then leaves the editor, so press it twice and go back in. The click is on the OK button of the error box, which otherwise stays up.
+focus_editor: ["click 955 557", "key ctrl+e", "key esc", "key esc", "key ctrl+e"]
+# There is no select-all, and visual mode has no jump to the end, so a long script cannot be cleared; Ctrl+Space replaces the whole text anyway. E7 is therefore not available.
+clear_editor: []
+paste: ctrl+space
+run: ["key ctrl+r"]
+cancel: ["key esc"]
+doc_start: ["key esc", "key esc", "key ctrl+e", "type gg"]
+doc_end: ["type G"]
+focus_results: ["wait 0.1"]
+grid_scroll_key: pagedown
+last_row: ["type G"]
+# Space marks a range of rows; y copies the marked rows.
+copy_all: ["type g", "type v", "type G", "key space", "type y"]
+full:
+  seed:
+    - path: lazysql.toml
+      text: |
+        [application]
+        DisableUpdateCheck = true
+        max_query_rows = 0
+platforms: {linux: {}}

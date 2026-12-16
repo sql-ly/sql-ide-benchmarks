@@ -1,0 +1,5 @@
+# Unfinished. It needs Java 25 or later on the PATH (the Linux archive has no Java of its own), and the first start asks to accept the End User License Agreement.
+launch: ["{{app}}/DbVisualizer/dbvisgui.sh"]
+engines:
+  postgres: {}
+platforms: {linux: {}}

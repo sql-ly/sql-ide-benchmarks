@@ -1,2 +1,55 @@
 launch: ["{{app}}/dbdelve-*/dbdelve"]
-platforms: {linux: {}}
+seed:
+  - path: .local/share/dbdelve/profiles.toml
+    text: |
+      active = "bench"
+
+      [settings]
+      check_for_updates = false
+      welcomed = true
+
+      [[profiles]]
+      id = "bench"
+      name = "Bench"
+      host = "{{host}}"
+      port = {{port}}
+      database = "{{database}}"
+      user = "{{user}}"
+      sslmode = "disable"
+      engine = "{{engine}}"
+# DBDelve reads the password from the Secret Service.
+seed_command: [sh, -c, "printf %s '{{password}}' | secret-tool store --label=dbdelve service dbdelve username bench target default application rust-keyring"]
+engines:
+  postgres: {}
+open: ["settle 1.5"]
+# Escape closes the "unreadable statement" question that a syntax error brings up.
+focus_editor: ["key esc", "click 1000 500"]
+after_paste: ["key esc"]
+run: ["key ctrl+enter"]
+cancel: ["key ctrl+."]
+focus_results: ["click 1000 960"]
+last_row: ["key end"]
+# The grid has no select-all key; its whole-result copy is a command in the palette.
+copy_all: ["key ctrl+shift+p", "type Copy Results", "key enter"]
+full:
+  # 0 is the "no limit" choice of the row limit menu; the default is 1,000.
+  seed:
+    - path: .local/share/dbdelve/profiles.toml
+      text: |
+        active = "bench"
+
+        [settings]
+        check_for_updates = false
+        welcomed = true
+        preview_rows = 0
+
+        [[profiles]]
+        id = "bench"
+        name = "Bench"
+        host = "{{host}}"
+        port = {{port}}
+        database = "{{database}}"
+        user = "{{user}}"
+        sslmode = "disable"
+        engine = "{{engine}}"
+platforms: {linux: {verified: "0.8.1 on 2026-12-15"}}

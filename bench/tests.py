@@ -30,10 +30,20 @@ def clear_grid(s):
     s.settle(quiet=0.8, timeout=20)
 
 
-def run_query(s, sql, **kw):
+def run_query(s, sql, wire=True, **kw):
     clear_grid(s)
     s.set_sql(sql)
-    return s.measure(s.run, wire=True, **kw)
+    return s.measure(s.run, wire=wire, **kw)
+
+
+def fill_grid(s, tier):
+    """The result a grid test works on. Scrolling a grid that holds a tenth of the rows would be an easier test."""
+    from .cli import short_on_wire
+    out = run_query(s, select(tier, s.engine), timeout=420)
+    if out["timed_out"]:
+        raise ToolFailed(f"the {TIERS[tier]:,} row result never finished loading")
+    if short_on_wire(out, tier):
+        raise ToolFailed(f"the grid does not hold all {TIERS[tier]:,} rows")
 
 
 # ---- startup
@@ -122,7 +132,11 @@ def tiny(s):
 
 @test("R5", "Syntax error until the message is on screen", "Result shapes")
 def error(s):
-    return run_query(s, "SELEC * FRM rows_100;", timeout=30)
+    # Some tools reject bad SQL themselves, so this cannot wait for the server.
+    out = run_query(s, "SELEC * FRM rows_100;", wire=False, timeout=30)
+    if not s.shows("error|syntax|unexpected|invalid|unknown|failed|place select"):
+        raise ToolFailed("no error message on screen")
+    return out
 
 
 @test("R6", "Cancel a 60 second query", "Result shapes", needs=("cancel",), engines=("postgres",))
@@ -179,7 +193,7 @@ def _scroll(s, press, presses=60, gap=0.04):
 @test("G1", "Scroll a 100,000 row result", "Grid", mode="full", needs=("focus_results",), headline="frame_p95_ms")
 def grid_scroll(s):
     """Mouse wheel, three notches at a time, because every GUI grid supports it. Terminal tools use Page Down."""
-    run_query(s, select("100k", s.engine))
+    fill_grid(s, "100k")
     s.steps(s.r["focus_results"])
     if s.r.get("grid_scroll_key"):
         return _scroll(s, lambda: s.input.key(s.r["grid_scroll_key"]))
@@ -190,7 +204,7 @@ def grid_scroll(s):
 
 @test("G2", "Jump to the last row of 100,000", "Grid", mode="full", needs=("focus_results", "last_row"))
 def grid_end(s):
-    run_query(s, select("100k", s.engine))
+    fill_grid(s, "100k")
     s.steps(s.r["focus_results"])
     s.settle(quiet=0.6)
     before = s.screen.frame
@@ -201,7 +215,7 @@ def grid_end(s):
 
 @test("G3", "Select all and copy 5,000 rows", "Grid", mode="full", needs=("focus_results", "copy_all"))
 def grid_copy(s):
-    run_query(s, select("5k", s.engine))
+    fill_grid(s, "5k")
     s.steps(s.r["focus_results"])
     s.input.set_clipboard("bench-empty")
     t0 = now()
@@ -222,18 +236,23 @@ def grid_copy(s):
 
 def _typing(s, n=40):
     """Key press to changed pixels, one key at a time."""
-    lat = []
+    lat, lost = [], 0
     for i in range(n):
+        if lost == 3:
+            break
         mask = None
         t0 = now()
         s.input.key("abcdefghij"[i % 10])
-        end = t0 + 2 * 10**9
+        end = t0 + 10 * 10**9  # a slow editor is slow, not out of focus
         while now() < end:
             ev = s.screen.since(t0, mask)
             if ev:
                 lat.append((ev[0][0] - t0) / 1e6)
+                lost = 0
                 break
             time.sleep(0.001)
+        else:
+            lost += 1
         time.sleep(0.12)
     if len(lat) < n * 0.8:
         raise ToolFailed(f"only {len(lat)} of {n} keystrokes changed the screen; the editor probably lost focus")
@@ -303,7 +322,10 @@ def paste_5mb(s):
 def delete_1mb(s):
     _load_script(s, 1_000_000)
     s.settle(quiet=0.8)
-    return s.measure(lambda: s.steps(s.r.get("clear_editor", ["key mod+a", "key delete"])), timeout=60, quiet=1.0)
+    out = s.measure(lambda: s.steps(s.r.get("clear_editor", ["key mod+a", "key delete"])), timeout=60, quiet=1.0)
+    if out.get("no_visible_change"):
+        raise ToolFailed("the script is still there")
+    return out
 
 
 # ---- memory over time

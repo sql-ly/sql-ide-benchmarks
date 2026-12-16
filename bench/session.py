@@ -481,7 +481,7 @@ def browser():
 def terminal():
     """Terminal tools run full screen in one fixed terminal per platform."""
     if OS == "linux":
-        return ["xterm", "-fullscreen", "-fa", "DejaVu Sans Mono", "-fs", "10", "-bg", "black", "-fg", "white", "-xrm",
+        return ["xterm", "-fullscreen", "-tn", "xterm-256color", "-fa", "DejaVu Sans Mono", "-fs", "10", "-bg", "black", "-fg", "white", "-xrm",
                 "XTerm*selectToClipboard: true", "-xrm", "XTerm*metaSendsEscape: true", "-e"]
     if OS == "windows":
         return ["conhost.exe"]
