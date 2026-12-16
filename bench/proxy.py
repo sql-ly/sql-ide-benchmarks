@@ -21,7 +21,8 @@ class Stats:
     def reset(self):
         with self.lock:
             self.d = {"c2s_first": None, "c2s_last": None, "s2c_first": None, "s2c_last": None, "c2s_bytes": 0,
-                      "s2c_bytes": 0, "connections": 0}
+                      "s2c_bytes": 0, "connections": 0, "closed": None}
+            self.since = now()
 
     def add(self, way, n, t):
         with self.lock:
@@ -32,7 +33,14 @@ class Stats:
             d[way + "_bytes"] += n
 
 
-def pump(src, dst, way, stats):
+    def close(self, opened, t):
+        """A connection ended. Only one that was open before the action counts: a cancel request opens its own and drops it at once."""
+        with self.lock:
+            if opened < self.since and self.d["closed"] is None:
+                self.d["closed"] = t
+
+
+def pump(src, dst, way, stats, opened):
     buf = bytearray(1 << 18)
     view = memoryview(buf)
     try:
@@ -41,6 +49,7 @@ def pump(src, dst, way, stats):
             dst.sendall(view[:n])
     except OSError:
         pass
+    stats.close(opened, now())
     for s in (src, dst):
         try:
             s.shutdown(socket.SHUT_RDWR)
@@ -62,8 +71,9 @@ def serve(port, upstream, stats):
             s.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
         with stats.lock:
             stats.d["connections"] += 1
-        threading.Thread(target=pump, args=(c, u, "c2s", stats), daemon=True).start()
-        threading.Thread(target=pump, args=(u, c, "s2c", stats), daemon=True).start()
+        opened = now()
+        threading.Thread(target=pump, args=(c, u, "c2s", stats, opened), daemon=True).start()
+        threading.Thread(target=pump, args=(u, c, "s2c", stats, opened), daemon=True).start()
 
 
 def main(specs):

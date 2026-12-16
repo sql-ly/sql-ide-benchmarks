@@ -71,6 +71,17 @@ def test_proxy_passes_bytes_unchanged_and_counts_them():
     assert stats.d["c2s_first"] <= stats.d["s2c_first"] <= stats.d["s2c_last"]
 
 
+def test_only_connections_open_before_the_action_count_as_closed():
+    """A cancel request travels on its own short connection. Its end must not look like the end of the query."""
+    stats = proxy.Stats()
+    old = proxy.now()
+    stats.reset()
+    stats.close(proxy.now(), proxy.now())
+    assert stats.d["closed"] is None
+    stats.close(old, 123)
+    assert stats.d["closed"] == 123
+
+
 def rec(rep, **kw):
     return {"tool": "dbeaver", "version": "1", "engine": "postgres", "test": "F4", "rep": rep, **kw}
 

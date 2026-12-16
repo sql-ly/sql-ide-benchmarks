@@ -343,8 +343,10 @@ class Session:
             mask |= c
         return mask if mask.sum() <= TILES * 0.02 else np.zeros_like(mask)
 
-    def measure(self, action, wire=False, timeout=180, quiet=1.5, t0=None, mask=True):
-        """Runs `action`, then waits until pixels, packets and CPU have all gone quiet."""
+    def measure(self, action, wire=False, timeout=180, quiet=1.5, t0=None, mask=True, closing=False):
+        """Runs `action`, then waits until pixels, packets and CPU have all gone quiet.
+
+        `wire` also waits for an answer from the server. `closing` accepts a dropped connection as that answer."""
         mask = self.noise() if mask else None
         grabs = len(self.screen.grabs)
         self.wire.reset()
@@ -356,9 +358,10 @@ class Session:
             self.check()
             st = self.wire.stats()
             ev = drop_blinks(self.screen.since(t0, mask))
-            if wire and st["s2c_first"] is None:
+            closed = st["closed"] if closing else None
+            if wire and st["s2c_first"] is None and closed is None:
                 continue
-            last = max(ev[-1][0] if ev else t0, st["s2c_last"] or t0, st["c2s_last"] or t0)
+            last = max(ev[-1][0] if ev else t0, st["s2c_last"] or t0, st["c2s_last"] or t0, closed or t0)
             idle = now() - last
             if idle < quiet * 1e9:
                 idle_at = None
@@ -382,8 +385,8 @@ class Session:
             "first_paint_ms": ms(ev[0][0]) if ev else None,
             "first_rows_ms": ms(rows_at),
             "first_byte_ms": ms(st["s2c_first"]), "last_byte_ms": ms(st["s2c_last"]),
-            "final_ms": None if timed_out else ms(max(last_paint or t0, st["s2c_last"] or t0)),
-            "quiet_ms": None if timed_out else ms(max(any_paint or t0, st["s2c_last"] or t0)),
+            "final_ms": None if timed_out else ms(max(last_paint or t0, st["s2c_last"] or t0, closed or t0)),
+            "quiet_ms": None if timed_out else ms(max(any_paint or t0, st["s2c_last"] or t0, closed or t0)),
             "timed_out": timed_out, "wire_mb": round(st["s2c_bytes"] / 1e6, 3),
             "capture_ms": round(float(np.median(g)), 1) if len(g) else None,
             **self.sampler.window(t0, now()),
