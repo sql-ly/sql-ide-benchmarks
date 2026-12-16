@@ -35,6 +35,11 @@ def start_proxy():
     return p
 
 
+def resumed(cpu_s, secs, idle_pct):
+    """Whether a tool that stood still went back to work: over half a CPU-second beyond what it uses at rest anyway."""
+    return cpu_s > 0.5 + idle_pct / 100 * secs
+
+
 class Session:
     def __init__(self, tool, engine, mode="default"):
         self.tool, self.engine, self.mode = tool, engine, mode
@@ -354,7 +359,9 @@ class Session:
         started = t0 is not None
         mask = self.noise() if mask else None
         # What the tool burns while nobody touches it (caret, animation, background work) is not work for this action.
-        floor = 15 + (0 if started else self.sampler.busy(1.3))
+        # During startup there is no resting level yet, so every tool is allowed a quarter of a core.
+        rest = 25 if started else self.sampler.busy(1.3)
+        floor = 15 + rest
         grabs = len(self.screen.grabs)
         self.wire.reset()
         t0 = t0 or now()
@@ -367,7 +374,7 @@ class Session:
                 # Everything stood still. Watch a little longer: a page that was only catching its breath goes back to work, while a
                 # "query finished" message that fades after three seconds costs next to nothing and is not the result arriving.
                 at, cpu, *seen = still
-                if self.sampler.samples[-1][1] - cpu > 0.5:
+                if resumed(self.sampler.samples[-1][1] - cpu, (now() - at) / 1e9, rest):
                     still = None
                 elif now() - at > 3e9:
                     ev, st, closed = seen

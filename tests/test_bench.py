@@ -140,6 +140,12 @@ def test_one_dip_in_cpu_use_is_not_the_end():
     assert s.calm(15)
 
 
+def test_resting_cpu_use_does_not_reopen_a_finished_result():
+    from bench.session import resumed
+    assert not resumed(0.75, 3, 25)  # pgAdmin's page uses a quarter of a core while nobody touches it
+    assert resumed(1.6, 3, 25) and resumed(0.6, 3, 0) and not resumed(0.3, 3, 0)
+
+
 def rec(rep, **kw):
     return {"tool": "dbeaver", "version": "1", "engine": "postgres", "test": "F4", "rep": rep, **kw}
 
