@@ -120,6 +120,12 @@ class Sampler(threading.Thread):
         return {**disk, "cpu_s": round(cpu, 2), "cpu_pct": round(100 * cpu / wall, 1) if len(s) > 1 else None,
                 "mem_peak_mb": round(max(x[2] for x in s), 1), "mem_end_mb": round(s[-1][2], 1)}
 
+    def last_busy(self, a, b, floor):
+        """When the tool last used more than `floor` percent of a core between a and b, to the nearest sample. None if never."""
+        s = [x for x in self.samples if a <= x[0] <= b]
+        hot = [y[0] for x, y in zip(s, s[1:]) if 100 * (y[1] - x[1]) / max((y[0] - x[0]) / 1e9, 1e-9) > floor]
+        return hot[-1] if hot else None
+
     def busy(self, secs=1.0):
         """Average CPU percent of one core over the last `secs`."""
         s = self.samples[-(int(secs * 4) + 1):]

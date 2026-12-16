@@ -105,7 +105,7 @@
   license: open source
   engines: [postgres]
   install:
-    linux: {pip: [pgadmin4==9.19]}
+    linux: {pip: [pgadmin4==9.20]}
     windows: {winget: PostgreSQL.pgAdmin}
     macos: {brew: pgadmin4}
 - id: dbvisualizer

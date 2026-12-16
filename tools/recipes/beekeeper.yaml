@@ -23,9 +23,9 @@ focus_results: ["click 1400 693"]
 last_row: ["key ctrl+end"]
 # Ctrl+A does nothing in the grid; the corner of the header selects every row.
 copy_all: ["click 305 571", "key ctrl+c"]
-# The free version's query limit is the maxResults setting; its own config file says to override it here.
+# By default it fetches every row and then shows the first 50,000. The limit is the maxResults setting; its own config file says to override it here.
 full:
   seed:
     - path: .config/beekeeper-studio/user.config.ini
       text: "[ui.queryEditor]\nmaxResults = 100000000\n"
-platforms: {linux: {}}
+platforms: {linux: {verified: "6.3.5 on 2026-12-15"}}

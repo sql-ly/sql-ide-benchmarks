@@ -1,0 +1,9 @@
+# Never run: LibreDB Studio needs Node.js 24 or newer and the runner image has none, so there are no steps after the login page yet.
+launch: []
+server: ["node", "{{app}}/libredb-studio-*/server.js"]
+url: "http://127.0.0.1:8087/"
+env: {PORT: "8087", HOSTNAME: 127.0.0.1, ADMIN_PASSWORD: "{{password}}"}
+seed:
+  - path: browser/Default/Preferences
+    text: '{"credentials_enable_service": false}'
+platforms: {}

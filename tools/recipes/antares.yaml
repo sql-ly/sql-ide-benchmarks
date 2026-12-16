@@ -1,2 +1,44 @@
 launch: ["{{app}}/squashfs-root/antares", "--no-sandbox", "--remote-debugging-port={{cdp}}", "--remote-allow-origins=http://127.0.0.1:{{cdp}}"]
-platforms: {linux: {}}
+engines:
+  postgres: {client_y: 413}
+open:
+  - ifwindow Antares | click 1374 155
+  - wait 0.7
+  - click 1085 286
+  - wait 0.5
+  - click 1079 {{client_y}}
+  - wait 0.7
+  - click 1085 374
+  - key ctrl+a
+  - type {{host}}
+  - click 1085 418
+  - key ctrl+a
+  - type {{port}}
+  - click 1085 462
+  - key ctrl+a
+  - type {{database}}
+  - click 1085 506
+  - key ctrl+a
+  - type {{user}}
+  - click 1085 550
+  - type {{password}}
+  - click 1157 674
+  - wait 1
+  - click 1153 674
+  - wait 3
+  - settle 1
+  - key ctrl+t
+  - wait 1
+focus_editor: ["click 1000 180"]
+after_paste: ["key esc"]
+run: ["key ctrl+enter"]
+cancel: ["key ctrl+k"]
+focus_results: ["click 1000 700"]
+last_row: ["key ctrl+end"]
+copy_all: ["key ctrl+a", "key ctrl+c"]
+# Default: the first 100,000 rows. This is Settings, General, "Rows of query results: No limit".
+full:
+  seed:
+    - path: .config/Antares/settings.json
+      text: '{"query_results_limit": 0}'
+platforms: {linux: {verified: "1.0.0 on 2026-12-15"}}

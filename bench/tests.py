@@ -149,12 +149,19 @@ def moved(s, before):
 def _scroll(s, press, presses=60, gap=0.04):
     """Frame statistics for steady scrolling. Frames are distinct screen updates, so capture_ms bounds the precision."""
     mask, before = s.noise(), s.screen.frame
+    floor = 15 + s.sampler.busy(1.3)
     a, t0 = len(s.screen.grabs), now()
     for _ in range(presses):
         press()
         time.sleep(gap)
     t1 = now()
-    s.settle(quiet=0.7, timeout=30)
+    # A tool can freeze on the queued key presses and catch up much later. That lag is the result, so wait for it.
+    end = now() + 120 * 10**9
+    while now() < end:
+        s.settle(quiet=0.7, timeout=30)
+        s.check()
+        if s.sampler.busy() < floor:
+            break
     ev = drop_blinks(s.screen.since(t0, mask))
     s.check()
     moved(s, before)

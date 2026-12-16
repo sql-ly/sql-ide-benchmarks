@@ -6,10 +6,10 @@ from statistics import median
 from .catalog import tools
 from .tests import TESTS
 
-FIELDS = ["first_paint_ms", "first_rows_ms", "first_byte_ms", "last_byte_ms", "final_ms", "quiet_ms", "window_ms", "frame_p50_ms", "frame_p95_ms",
+FIELDS = ["first_paint_ms", "first_rows_ms", "first_byte_ms", "last_byte_ms", "final_ms", "busy_ms", "quiet_ms", "window_ms", "frame_p50_ms", "frame_p95_ms",
           "frame_max_ms", "lag_after_release_ms", "key_p50_ms", "key_p95_ms", "key_max_ms", "cpu_s", "cpu_pct", "mem_peak_mb",
           "mem_end_mb", "mem_before_mb", "mem_held_mb", "mem_after_mb", "mem_growth_mb", "wire_mb", "disk_mb", "rows_served", "capture_ms"]
-LABEL = {"first_paint_ms": "first paint", "first_rows_ms": "first rows", "final_ms": "final result", "window_ms": "window shown",
+LABEL = {"first_paint_ms": "first paint", "first_rows_ms": "first rows", "final_ms": "final result", "busy_ms": "busy until", "window_ms": "window shown",
          "frame_p50_ms": "frame p50", "frame_p95_ms": "frame p95", "frame_max_ms": "worst frame", "lag_after_release_ms": "lag after release",
          "key_p50_ms": "key p50", "key_p95_ms": "key p95", "key_max_ms": "worst key", "cpu_s": "CPU s", "cpu_pct": "CPU % of a core",
          "mem_peak_mb": "peak MB", "mem_end_mb": "MB", "mem_before_mb": "MB before", "mem_held_mb": "MB holding it",
@@ -20,7 +20,7 @@ COLUMNS = {"S1": ["window_ms", "first_paint_ms", "final_ms", "cpu_s", "mem_peak_
            "E1": ["key_p50_ms", "key_p95_ms", "key_max_ms"], "E3": ["key_p50_ms", "key_p95_ms", "key_max_ms"],
            "M1": ["mem_before_mb", "mem_held_mb", "disk_mb", "rows_served"], "M2": ["mem_before_mb", "mem_after_mb"],
            "M3": ["mem_before_mb", "mem_after_mb", "mem_growth_mb"]}
-DEFAULT = ["first_paint_ms", "first_rows_ms", "final_ms", "cpu_s", "mem_peak_mb"]
+DEFAULT = ["first_paint_ms", "first_rows_ms", "final_ms", "busy_ms", "cpu_s", "mem_peak_mb"]
 
 
 def columns(test):

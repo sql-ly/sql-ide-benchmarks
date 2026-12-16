@@ -1,0 +1,42 @@
+launch: []
+server: ["{{app}}/whodb-*"]
+url: "http://127.0.0.1:8086/"
+env: {PORT: "8086"}
+keep: [.cache/baml]
+seed:
+  - path: browser/Default/Preferences
+    text: '{"credentials_enable_service": false, "profile": {"content_settings": {"exceptions": {"clipboard": {"http://127.0.0.1:8086,*": {"setting": 1}}}}}}'
+engines:
+  postgres: {db_type: Postgres}
+open:
+  # "Anonymous usage data is on" (usage, session replay, error reports): answered "Turn off", so nothing about the run leaves the machine.
+  - js [...document.querySelectorAll("button")].find(b => b.innerText.trim() == "Turn off").click()
+  - wait 0.5
+  - click 1432 476
+  - type {{host}}
+  - click 1657 476
+  - key ctrl+a
+  - type {{port}}
+  - click 1379 546
+  - type {{user}}
+  - click 1593 546
+  - type {{password}}
+  - click 1492 616
+  - type {{database}}
+  - click 1541 746
+  - wait 3
+  - settle 1.5
+  - click 84 436
+  - wait 2
+  - settle 1
+focus_editor: ["click 900 240"]
+after_paste: ["key esc"]
+run: ["key ctrl+enter"]
+cancel: ["click 1854 341"]
+# A click copies the cell and, with 100,000 rows, keeps the page busy for seconds. Untimed, so let it finish.
+focus_results: ["click 1050 570", "wait 5", "settle 1"]
+last_row: ["key ctrl+end"]
+# No copy_all: Ctrl+A selects the text of the page, which holds only the few rows on screen.
+full: {same_as_default: true}
+# R5 cannot be measured: WhoDB does not recognise the misspelled statement and asks "This query will modify your database" instead of sending it.
+platforms: {linux: {verified: "0.142.0 on 2026-12-15"}}

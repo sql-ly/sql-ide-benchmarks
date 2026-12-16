@@ -1,0 +1,38 @@
+launch: []
+server: ["php", "-S", "127.0.0.1:8085", "{{app}}/adminer-*.php"]
+url: "http://127.0.0.1:8085/"
+seed:
+  - path: browser/Default/Preferences
+    text: '{"credentials_enable_service": false}'
+engines:
+  postgres: {driver: pgsql}
+open:
+  - >-
+    js { const f = n => document.querySelector(`[name="auth[${n}]"]`);
+    f("driver").value = "{{driver}}"; f("server").value = "{{host}}:{{port}}"; f("username").value = "{{user}}"; f("password").value = "{{password}}"; f("db").value = "{{database}}";
+    document.querySelector("input[type=submit]").click(); }
+  - js document.querySelector("a[href$='&sql=']").click()
+  - js document.querySelector("textarea[name=query]").form.id
+# Results are printed above the form, so the editor is not at a fixed place. Untimed: it runs before each measurement starts.
+# A big result keeps loading long after its first rows are visible, and the form only exists once it is done, so wait for it.
+focus_editor:
+  - &loaded js new Promise(r => { const t = Date.now(), f = () => { if (document.readyState == "complete" || Date.now() - t > 8000) r(); else setTimeout(f, 100); }; f(); })
+  - *loaded
+  - *loaded
+  - *loaded
+  - >-
+    js { const e = document.querySelector("pre.sqlarea, .jush-sql[contenteditable], textarea[name=query]"); e.scrollIntoView({block: "center"}); e.focus(); }
+after_paste: ["key esc"]
+run: ["key ctrl+enter"]
+# No cancel: the page has no stop button, and leaving it does not stop the query on the server.
+focus_results:
+  - *loaded
+  - *loaded
+  - *loaded
+  - click 1650 600
+last_row: ["key ctrl+end"]
+copy_all: ["key ctrl+a", "key ctrl+c"]
+# "Limit rows" under the editor is empty by default, so every row is written into the page.
+full: {same_as_default: true}
+# Not verified: with 100,000 rows the visible part is painted in seconds, but the browser had still not finished the page after 80 seconds and held 7.5 GB, so final_ms of Q3 to Q5 and F3 to F5 is far too low and G1 and G2 fail.
+platforms: {linux: {}}

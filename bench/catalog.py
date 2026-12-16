@@ -1,4 +1,6 @@
 """Loads the tool catalog and the per-tool recipes."""
+import sys
+
 import yaml
 
 from .config import ARCH, OS, ROOT
@@ -8,7 +10,11 @@ def tools():
     out = yaml.safe_load((ROOT / "tools" / "catalog.yaml").read_text(encoding="utf8"))
     for t in out:
         p = ROOT / "tools" / "recipes" / f"{t['id']}.yaml"
-        t["recipe"] = yaml.safe_load(p.read_text(encoding="utf8")) if p.exists() else {}
+        try:
+            t["recipe"] = yaml.safe_load(p.read_text(encoding="utf8")) if p.exists() else {}
+        except yaml.YAMLError as e:  # one broken recipe must not stop the other tools
+            print(f"{p.name} is not valid YAML, ignoring it: {e}", file=sys.stderr)
+            t["recipe"] = {}
     return out
 
 

@@ -1,0 +1,33 @@
+launch: []
+# Desktop mode, the same as the packaged app: one local user and no pgAdmin login.
+server: ["{{app}}/bin/pgadmin4"]
+url: "http://127.0.0.1:8088/"
+env: {CONFIG_DISTRO_FILE_PATH: "{{home}}/config_distro.py"}
+seed:
+  - path: config_distro.py
+    text: |
+      SERVER_MODE = False
+      MASTER_PASSWORD_REQUIRED = False
+      UPGRADE_CHECK_ENABLED = False
+      DEFAULT_SERVER_PORT = 8088
+      DATA_DIR = "{{home}}/.pgadmin"
+      LOG_FILE = DATA_DIR + "/pgadmin4.log"
+      SQLITE_PATH = DATA_DIR + "/pgadmin4.db"
+      SESSION_DB_PATH = DATA_DIR + "/sessions"
+      STORAGE_DIR = DATA_DIR + "/storage"
+      KERBEROS_CCACHE_DIR = DATA_DIR + "/krbccache"
+      AZURE_CREDENTIAL_CACHE_DIR = DATA_DIR + "/azurecredentialcache"
+  - path: servers.json
+    text: |
+      {"Servers": {"1": {"Name": "bench", "Group": "Servers", "Host": "{{host}}", "Port": {{port}}, "MaintenanceDB": "{{database}}", "Username": "{{user}}",
+       "ConnectionParameters": {"sslmode": "prefer", "passfile": "{{home}}/pgpass"}}}}
+  - path: pgpass
+    text: "{{host}}:{{port}}:*:{{user}}:{{password}}\n"
+  - path: browser/Default/Preferences
+    text: '{"credentials_enable_service": false}'
+# The profile database has to exist before servers can be loaded into it.
+seed_command: [bash, -c, 'for c in setup-db "load-servers $2"; do "$0" "$1" $c; done', "{{app}}/bin/python", "{{app}}/lib/python3*/site-packages/pgadmin4/setup.py", "{{home}}/servers.json"]
+engines:
+  postgres: {}
+# Not verified: the pinned 9.19 package has no front end (static/js/generated is missing), so the page stays on "Loading pgAdmin 4". The steps after that are still to be written.
+platforms: {linux: {}}

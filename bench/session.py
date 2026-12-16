@@ -152,7 +152,7 @@ class Session:
         self.screen.start()
         time.sleep(0.3)
         since, t0 = time.time(), now()
-        argv = self.r["launch"]
+        argv = self.r.get("launch", [])  # web tools have none
         kind = self.tool["kind"]
         if self.r.get("server"):
             self.server = self._spawn(self.r["server"], "server.log")
@@ -347,12 +347,15 @@ class Session:
         """Runs `action`, then waits until pixels, packets and CPU have all gone quiet.
 
         `wire` also waits for an answer from the server. `closing` accepts a dropped connection as that answer."""
+        started = t0 is not None
         mask = self.noise() if mask else None
+        # What the tool burns while nobody touches it (caret, animation, background work) is not work for this action.
+        floor = 15 + (0 if started else self.sampler.busy(1.3))
         grabs = len(self.screen.grabs)
         self.wire.reset()
         t0 = t0 or now()
         action()
-        timed_out, idle_at = True, None
+        timed_out, idle_at, gave_up = True, None, False
         while now() - t0 < timeout * 1e9:
             time.sleep(0.05)
             self.check()
@@ -366,9 +369,10 @@ class Session:
             if idle < quiet * 1e9:
                 idle_at = None
                 continue
-            # Quiet on screen but still computing: give it time to paint, but do not wait forever on tools that never idle.
+            # Quiet on screen but still computing: a page may still be loading below the visible part. Wait for it, but not forever.
             idle_at = idle_at or now()
-            if self.sampler.busy() < 15 or now() - idle_at > 15e9:
+            gave_up = now() - idle_at > 90e9
+            if self.sampler.busy() < floor or gave_up:
                 timed_out = False
                 break
         ms = lambda t: None if t is None else round((t - t0) / 1e6, 1)
@@ -387,6 +391,8 @@ class Session:
             "first_byte_ms": ms(st["s2c_first"]), "last_byte_ms": ms(st["s2c_last"]),
             "final_ms": None if timed_out else ms(max(last_paint or t0, st["s2c_last"] or t0, closed or t0)),
             "quiet_ms": None if timed_out else ms(max(any_paint or t0, st["s2c_last"] or t0, closed or t0)),
+            # The screen can be finished while the tool is not. busy_ms is when its CPU use last stood above its own idle level.
+            "busy_ms": ms(self.sampler.last_busy(t0, now(), floor)), "still_busy": gave_up,
             "timed_out": timed_out, "wire_mb": round(st["s2c_bytes"] / 1e6, 3),
             "capture_ms": round(float(np.median(g)), 1) if len(g) else None,
             **self.sampler.window(t0, now()),

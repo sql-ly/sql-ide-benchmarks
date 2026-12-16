@@ -609,13 +609,13 @@
  "pgadmin": {
   "linux-arm64": {
    "ref": [
-    "pgadmin4==9.19"
+    "pgadmin4==9.20"
    ],
    "via": "pip"
   },
   "linux-x64": {
    "ref": [
-    "pgadmin4==9.19"
+    "pgadmin4==9.20"
    ],
    "via": "pip"
   },

@@ -106,6 +106,16 @@ def test_shortcuts_are_held_but_single_keys_are_not():
     assert [e for _, e in f.log] == [[("a", True), ("a", False)]]
 
 
+def test_busy_until_finds_work_after_the_last_paint():
+    from bench.metrics import Sampler
+    s = Sampler(None)
+    sec = 10**9
+    # One sample a second: idle, busy until second 5, then 5% background use.
+    s.samples = [(t * sec, cpu, 0, 0) for t, cpu in enumerate([0, 0, 1, 2, 3, 4, 4.05, 4.1])]
+    assert s.last_busy(0, 8 * sec, 15) == 5 * sec
+    assert s.last_busy(5 * sec, 8 * sec, 15) is None
+
+
 def rec(rep, **kw):
     return {"tool": "dbeaver", "version": "1", "engine": "postgres", "test": "F4", "rep": rep, **kw}
 

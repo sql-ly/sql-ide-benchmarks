@@ -27,7 +27,7 @@ Only when each screenshot shows what the test claims, add `verified: <version> o
 | --- | --- |
 | `launch` | Command and arguments. `*` in an absolute path is expanded. Web tools use `server` and `url` instead; terminal tools are wrapped in the standard terminal. |
 | `seed` | Files written into the empty profile before launch: `path` (relative to the profile) and `text`. |
-| `seed_command` | One command run after the files are written. |
+| `seed_command` | One command run after the files are written. A failure is only noticed when the command exits with an error, so check what it did. |
 | `keep` | Profile paths that survive a reset, such as downloaded JDBC drivers. |
 | `env`, `vars` | Extra environment variables and template variables. |
 | `engines` | Template variables per database engine. An engine that is missing here is not supported by the recipe. |

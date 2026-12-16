@@ -17,6 +17,7 @@ The clock starts just before the key press. Shortcuts are held for 40 ms, as a p
 | First paint | First changed pixels after the action. This may only be a spinner. |
 | First rows | First change covering at least 1% of the window after the server's first byte. This is an approximation of "rows are visible". |
 | Final result | The later of the last such change and the last byte from the server, once pixels, packets and CPU have all gone quiet. |
+| Busy until | When the process tree last used clearly more CPU than it does at rest, to the nearest quarter second. Read it next to the final result: if it is much later, the visible part was finished but the tool was not, for example a web page still loading rows further down. If a tool is still busy 90 seconds after the screen stops changing we stop waiting, and `still_busy` is set in the raw data. |
 | Quiet | The same, but counting any changed pixel. It is in the raw data and not in the report, because a fading scrollbar is not a result arriving. |
 | Frame times | Time between distinct screen updates while scrolling steadily. The lag after release is how long the view keeps moving once input stops. |
 | Key latency | Key press to changed pixels, one key at a time. |
