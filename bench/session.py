@@ -253,6 +253,7 @@ class Session:
                 self.input.move(x, y)
                 self.input.wheel(x, y, n)
             elif op == "type":
+                self.input.mark()
                 self.input.type(arg)
             elif op == "paste":
                 self.paste(arg)
@@ -329,6 +330,13 @@ class Session:
         for s in self.r["run"]:
             self.steps([s])
 
+    def last_step(self, items):
+        """Does everything but the last step, untimed, and returns the last one. Selecting is not part of copying or deleting."""
+        self.steps(items[:-1])
+        if items[:-1]:
+            self.settle(quiet=0.6, timeout=60)
+        return lambda: self.steps(items[-1:])
+
     # ---- measuring
 
     def settle(self, quiet=1.0, timeout=60):
@@ -366,9 +374,11 @@ class Session:
         floor = 15 + rest
         grabs = len(self.screen.grabs)
         self.wire.reset()
-        t0 = t0 or now()
-        wall = time.time() * 1000 - (now() - t0) / 1e6
+        self.input.pressed = None
+        begun = now()
         action()
+        t0 = t0 or self.input.pressed or begun  # moving the pointer to a button takes the driver 30 ms, which no tool should pay for
+        wall = time.time() * 1000 - (now() - t0) / 1e6
         timed_out, idle_at, gave_up, still = True, None, False, None
         while now() - t0 < timeout * 1e9:
             time.sleep(0.05)

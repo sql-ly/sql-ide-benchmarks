@@ -1,4 +1,5 @@
 """The test list. Each test drives the tool with the same keystrokes a person would use and returns raw measurements."""
+import threading
 import time
 
 import numpy as np
@@ -208,8 +209,9 @@ def grid_end(s):
     fill_grid(s, "100k")
     s.steps(s.r["focus_results"])
     s.settle(quiet=0.6)
+    jump = s.last_step(s.r["last_row"])
     before = s.screen.frame
-    out = s.measure(lambda: s.steps(s.r["last_row"]), timeout=60)
+    out = s.measure(jump, timeout=60)
     moved(s, before)
     return out
 
@@ -218,19 +220,30 @@ def grid_end(s):
 def grid_copy(s):
     fill_grid(s, "5k")
     s.steps(s.r["focus_results"])
+    copy = s.last_step(s.r["copy_all"])
     s.input.set_clipboard("bench-empty")
-    t0 = now()
-    s.steps(s.r["copy_all"])
-    deadline = now() + 60 * 10**9
-    while now() < deadline:
-        try:
-            data = s.input.get_clipboard()
-        except Exception:
-            data = b""
-        if data.count(b"\n") >= 4999:
-            return {"final_ms": round((now() - t0) / 1e6, 1), "clipboard_mb": round(len(data) / 1e6, 2), **s.sampler.window(t0, now())}
-        time.sleep(0.02)
-    raise ToolFailed("5,000 rows never reached the clipboard")
+    got = []
+
+    def watch():  # on its own thread, because a shortcut is held down for 40 ms and some tools are done before that
+        deadline = now() + 60 * 10**9
+        while now() < deadline and not got:
+            try:
+                data = s.input.get_clipboard()
+            except Exception:
+                data = b""
+            if data.count(b"\n") >= 4999:
+                got.append((now(), len(data)))
+            time.sleep(0.005)
+
+    w = threading.Thread(target=watch, daemon=True)
+    w.start()
+    s.input.pressed = None
+    copy()
+    t0 = s.input.pressed
+    w.join(65)
+    if not got:
+        raise ToolFailed("5,000 rows never reached the clipboard")
+    return {"final_ms": round((got[0][0] - t0) / 1e6, 1), "clipboard_mb": round(got[0][1] / 1e6, 2), **s.sampler.window(t0, now())}
 
 
 # ---- editor
@@ -323,7 +336,8 @@ def paste_5mb(s):
 def delete_1mb(s):
     _load_script(s, 1_000_000)
     s.settle(quiet=0.8)
-    out = s.measure(lambda: s.steps(s.r.get("clear_editor", ["key mod+a", "key delete"])), timeout=60, quiet=1.0)
+    delete = s.last_step(s.r.get("clear_editor", ["key mod+a", "key delete"]))
+    out = s.measure(delete, timeout=60, quiet=1.0)
     if out.get("no_visible_change"):
         raise ToolFailed("the script is still there")
     return out

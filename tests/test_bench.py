@@ -180,6 +180,33 @@ def test_report_names_tools_that_never_ran_a_test(tmp_path):
     assert "final result (ms)" in f4 and "ended before this test: SQLly" in f4
 
 
+def test_every_figure_and_every_test_is_explained():
+    from bench import explain, tests
+    assert set(report.LABEL) == set(explain.STATS)
+    assert {t["id"] for t in tests.TESTS} == set(explain.TESTS)
+
+
+def test_the_words_use_the_same_limits_for_everyone():
+    from bench.explain import feel
+    assert feel("Q1", {"final_ms": 99}.get) == "instant"
+    assert feel("G1", {"frame_p95_ms": 41, "frame_max_ms": 44}.get) == "keeps up with the wheel"
+    assert "froze once for 3.0 s" in feel("G1", {"frame_p95_ms": 41, "frame_max_ms": 2968}.get)
+    assert feel("F4", {}.get) == "-"
+
+
+def test_a_click_is_timed_from_the_button_not_from_the_pointer_move():
+    import time
+    from bench.drivers.base import BaseInput
+
+    class Fake(BaseInput):
+        def move(self, x, y): self.moved = time.perf_counter_ns()
+        def _button(self, *a): pass
+
+    f = Fake()
+    f.click(1, 1)
+    assert f.pressed - f.moved > 25e6
+
+
 def test_short_fetch_is_flagged(monkeypatch):
     from bench.cli import check_rows
     data = {"tier": "1m", "must_fetch": 1_000_000, "wire_mb": 0.05, "timed_out": False}
