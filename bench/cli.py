@@ -276,6 +276,8 @@ def run_tool(tool, tests, mode, rep, a, emit, out):
                         if data.get("invalid") or data.get("timed_out"):
                             close()  # never hand a stuck or broken session to the next test
                     except (ToolFailed, subprocess.SubprocessError, ValueError, OSError, RuntimeError) as e:
+                        if str(e).startswith("stopped: the next key") and attempt < 3:  # something took the keyboard for a moment
+                            raise Disturbed(str(e)[-60:]) from e
                         dead += 1
                         if s and s.screen and not s.intruded:
                             try:

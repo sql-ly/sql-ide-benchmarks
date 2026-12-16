@@ -1,0 +1,81 @@
+# The new MySQL Workbench of 2026 (26.10), written from scratch. MySQL and MariaDB only.
+engines: {mysql: {}, mariadb: {}}
+open:
+  - wait 5
+  - "click 1798 521"
+  - wait 1.5
+  - "click 660 480"
+  - "type {{user}}"
+  - "click 900 480"
+  - "key ctrl+a"
+  - "type {{host}}"
+  - "click 1115 478"
+  - "key ctrl+a"
+  - "type {{port}}"
+  - "click 1250 480"
+  - "type {{database}}"
+  - "click 1288 855"
+  - wait 2
+  - "click 430 580"
+  - wait 5
+  - "type {{password}}"
+  - "key enter"
+  - wait 4
+  - "click 958 624"  # do not save the password
+  - wait 6
+focus_editor: ["click 1000 400"]
+after_paste: ["key esc"]
+run: ["key ctrl+enter"]
+cancel: ["click 1795 93"]
+focus_results: ["click 900 900"]
+last_row: ["key ctrl+end"]
+copy_all: ["key ctrl+a", "key ctrl+c"]
+full:
+  # Preferences, SQL Execution: a "Result Set Page Size" goes up to 10,000; it is 1,000 out of the box.
+  # Its help says that 0 fetches every row, but 26.10.0 then still fetches 1,000. It saves only the first digit of a typed number, so paste it.
+  open:
+    - wait 5
+    - "click 1798 521"
+    - wait 1.5
+    - "click 660 480"
+    - "type {{user}}"
+    - "click 900 480"
+    - "key ctrl+a"
+    - "type {{host}}"
+    - "click 1115 478"
+    - "key ctrl+a"
+    - "type {{port}}"
+    - "click 1250 480"
+    - "type {{database}}"
+    - "click 1288 855"
+    - wait 2
+    - "click 430 580"
+    - wait 5
+    - "type {{password}}"
+    - "key enter"
+    - wait 4
+    - "click 958 624"  # do not save the password
+    - wait 6
+    - "key ctrl+,"
+    - wait 2
+    - "click 576 493"
+    - wait 1
+    - "click 820 781"
+    - "key ctrl+a"
+    - "paste 10000"
+    - wait 1
+    - "key tab"
+    - wait 0.5
+    - "click 1490 207"
+    - wait 1
+unavailable:
+  F3: &page "fetches at most 10,000 rows at a time"
+  F4: *page
+  F5: *page
+  G1: *page
+  G2: *page
+  M1: *page
+  M2: *page
+platforms:
+  windows:
+    launch: ["{{localappdata}}/Programs/MySQL/MySQL Workbench/MySQL Workbench.exe"]

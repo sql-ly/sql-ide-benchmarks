@@ -13,16 +13,20 @@ class BaseInput:
 
     def key(self, combo):
         names = [self.MOD if k == "mod" else k for k in combo.split("+")]
-        for k in names[:-1]:
-            self._key(k, True)
-        self.mark()
-        self._key(names[-1], True)
-        if len(names) > 1:
-            self.flush()  # the press goes out at once, so holding it does not delay what is being timed
-            time.sleep(self.HOLD)
-        for k in reversed(names):
-            self._key(k, False)
-        self.flush()
+        down = []
+        try:
+            for k in names:
+                if k is names[-1]:
+                    self.mark()
+                self._key(k, True)
+                down.append(k)
+            if len(names) > 1:
+                self.flush()  # the press goes out at once, so holding it does not delay what is being timed
+                time.sleep(self.HOLD)
+        finally:  # also when a press was refused: a Ctrl key left down turns the next Esc into the Start menu
+            for k in reversed(down):
+                self._key(k, False)
+            self.flush()
 
     def click(self, x, y, button=1, count=1):
         self.move(x, y)
