@@ -1,0 +1,9 @@
+# Retired by Microsoft in February 2026, but still widely installed.
+launch: ["{{programfiles}}/Azure Data Studio/azuredatastudio.exe", "--user-data-dir={{home}}/data", "--extensions-dir={{home}}/extensions", --disable-updates, --skip-welcome, --skip-release-notes, --disable-telemetry, "--server={{host}},{{port}}", "--database={{database}}", --authenticationType=SqlLogin, "--user={{user}}"]
+engines: {mssql: {}}
+seed:
+  - path: data/User/settings.json
+    text: '{"update.mode": "none", "telemetry.telemetryLevel": "off", "workbench.enablePreviewFeatures": false, "workbench.startupEditor": "none"}'
+open: ["wait 20"]
+run: ["key f5"]
+platforms: {windows: {}}

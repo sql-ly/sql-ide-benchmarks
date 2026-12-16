@@ -2,12 +2,14 @@ vars:
   cfg: .config/SQLLY
   data: .local/share/SQLLY
   pid1: 11111111-1111-4111-8111-111111111111
+  provider: InMemory
+  secret: "{{password}}"
 seed:
   - path: "{{cfg}}/connections.json"
     text: |
       {"version": 1, "clients": [], "projects": [], "profiles": [{"id": "{{pid1}}", "name": "Bench", "server": "{{host}}",
        "port": {{port}}, "database": "{{database}}", "database_type": "{{db_type}}", "environment": "DEV",
-       "authentication": {"SqlLogin": {"username": "{{user}}", "secret_ref": {"provider": "InMemory", "key": "{{password}}"}}},
+       "authentication": {"SqlLogin": {"username": "{{user}}", "secret_ref": {"provider": "{{provider}}", "key": "{{secret}}"}}},
        "encrypt": false, "trust_server_certificate": true, "timeout_seconds": 30, "application_name": "SQLLY"}]}
   - path: "{{data}}/tip-of-the-day.json"
     text: '{"show_on_startup": false, "next_index": 1, "configVersion": 4}'
@@ -37,7 +39,9 @@ platforms:
   windows:
     launch: ["{{app}}/SQLLY.exe"]
     # Windows derives AppData from USERPROFILE, which the benchmark points at its own folder, so a real profile is never touched.
-    vars: {cfg: AppData/Roaming/SQLLY, data: AppData/Roaming/SQLLY}
+    # A password in the file would be moved into Windows Credential Manager, under a new name for every profile. This is one fixed entry.
+    vars: {cfg: AppData/Roaming/SQLLY, data: AppData/Roaming/SQLLY, provider: MacOsKeychain, secret: "{{pid1}}"}
+    seed_command: ["{{python}}", -m, bench.wincred, put, "credential.{{pid1}}.SQLLY.sql-auth", "credential.{{pid1}}", "{{password}}"]
     # Ctrl+A selects nothing in its grid on Windows; the corner of the header selects every row. The strip with earlier results,
     # there from the second query on, is above it.
     copy_all: ["click 320 872", "key ctrl+c"]
