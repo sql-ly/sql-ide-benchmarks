@@ -53,5 +53,6 @@ Template variables: `{{app}}` (install folder), `{{home}}` (profile), `{{host}}`
 
 - Always connect through `{{host}}:{{port}}`. That is the measuring proxy; a direct connection produces no timings.
 - Use the tool's defaults. Seed only what is needed to connect, skip first-run dialogs and turn off things that would interrupt the run (tips, update prompts). Never tune a tool for speed or slow it down: no heap changes, no disabled highlighting, no hidden panels.
+- Turn update prompts off in the tool's own settings, even if none appears today. Versions are pinned, so each tool will sooner or later announce a newer one in the middle of a run.
 - If the tool needs a licence or an account to start, or its terms forbid automated use, leave it out and say why in the catalog's `skip`. Never work around a licence check.
 - If a tool has no key for something, leave the key out. "Not available" is a fair result; a made-up action is not.

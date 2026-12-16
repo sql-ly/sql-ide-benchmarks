@@ -11,6 +11,9 @@ seed:
        "encrypt": false, "trust_server_certificate": true, "timeout_seconds": 30, "application_name": "SQLLY"}]}
   - path: "{{data}}/tip-of-the-day.json"
     text: '{"show_on_startup": false, "next_index": 1, "configVersion": 4}'
+  # The "Show at startup" box of the update dialog, unticked. A pinned version soon has a newer one to announce.
+  - path: "{{data}}/update-preferences.json"
+    text: '{"startupNoticeDisabled": true, "configVersion": 4}'
 engines:
   postgres: {db_type: Postgres}
   mysql: {db_type: MySql}
