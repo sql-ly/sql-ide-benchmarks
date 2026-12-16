@@ -87,6 +87,18 @@ class Input(BaseInput):
 
     owner = None  # set to a function that lists the tool's process ids; from then on input can only go to the tool
     known = frozenset()
+    before = frozenset()  # the windows that were there before the tool started
+    consoles = frozenset()  # console windows that came up while the tool ran
+
+    def all_windows(self):
+        found = []
+
+        @ctypes.WINFUNCTYPE(w.BOOL, w.HWND, w.LPARAM)
+        def each(h, _):
+            found.append(h)
+            return True
+        u.EnumWindows(each, 0)
+        return frozenset(found)
 
     def _check(self, hwnd):
         """Raises unless the window belongs to the tool. This may be somebody's own desktop."""
@@ -209,7 +221,12 @@ class Input(BaseInput):
             style = u.GetWindowLongW(w.HWND(h), -20)
             if not cloaked.value and across > 10 and down > 10 and not style & 0x20:  # 0x20: clicks pass through it, as with invisible overlays
                 u.GetClassNameW(w.HWND(h), name, 120)
-                found.append(name.value)
+                # A tool that runs a command-line program without hiding it makes a console window flash up. Windows Terminal owns that
+                # window, but the tool caused it and its user sees it, so it counts as the tool's own and is reported.
+                if name.value in ("ConsoleWindowClass", "CASCADIA_HOSTING_WINDOW_CLASS") and h not in self.before:
+                    self.consoles |= {h}
+                else:
+                    found.append(name.value)
             return True
         u.EnumWindows(each, 0)
         return found

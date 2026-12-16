@@ -25,3 +25,5 @@ platforms:
     cancel: ["click 1630 456", "wait 1", "click 700 409", "wait 0.2", "click 1333 732"]
     focus_editor: ["key esc", "click 900 230"]
     focus_results: ["click 900 600"]
+    # A progress bar in the title bar keeps moving for 1.4 seconds after the rows are complete.
+    ignore: ["351 10 1165 36"]

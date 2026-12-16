@@ -150,7 +150,7 @@ def cancel(s):
     # Some tools ask the server to cancel, others drop the connection. Either way the tool is usable again.
     out = s.measure(lambda: s.steps(s.r["cancel"]), wire=True, timeout=70, closing=True)
     if out["final_ms"] and out["final_ms"] > 50_000:
-        raise ToolFailed("cancel did nothing; the query ran to its natural end")
+        raise ToolFailed("after cancel the server still ran the query to its natural end")
     from .cli import sleeping
     out["server_still_running"] = sleeping()
     if out["server_still_running"] and not out.get("dropped_connection"):

@@ -30,3 +30,6 @@ platforms:
     seed_command: []
     env: {PATH: null}
     paste: ctrl+v
+    cancel: ["click 1810 534"]
+    full:
+      launch: ["{{app}}/Scripts/harlequin.exe", -a, postgres, --viewer-max-rows, "-1", "postgresql://{{user}}:{{password}}@{{host}}:{{port}}/{{database}}"]

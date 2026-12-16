@@ -180,6 +180,8 @@ class Session:
     def launch(self):
         """Returns t0, taken just before the process is created."""
         self.input.backdrop()
+        if OS == "windows":
+            self.input.before, self.input.consoles = self.input.all_windows(), frozenset()
         self.input.move(*self.input.PARK)
         self.screen = Screen()
         self.screen.start()

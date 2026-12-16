@@ -215,6 +215,9 @@ def run_tool(tool, tests, mode, rep, a, emit, out):
     def emit(tool, test, rep, **data):
         if s and s.intruded and not data.get("skipped"):
             raise Disturbed(s.intruded)
+        n = len(getattr(s.input, "consoles", ())) if s else 0
+        if n and not data.get("skipped"):
+            data["console_windows"] = n  # console windows it has made flash up since it started
         plain(tool, test, rep, **({} if data.get("skipped") else seen), **data)
 
     first = Session(tool, a.engine, mode)
