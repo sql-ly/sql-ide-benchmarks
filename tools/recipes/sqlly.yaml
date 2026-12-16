@@ -26,7 +26,8 @@ after_paste: ["key esc"]
 run: ["key mod+enter"]
 cancel: ["key shift+esc"]
 focus_results: ["click 900 940"]
-# No last_row: the grid has no key for it.
+unavailable:
+  G2: "its grid has no key for the last row"
 copy_all: ["key super+a", "key super+c"]
 full: {same_as_default: true}
 platforms:
