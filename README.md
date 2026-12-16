@@ -35,6 +35,17 @@ scripts/run.sh teardown --wipe-data # also the generated data files
 
 Software that was already on the machine is left alone. The downloaded database images stay in Docker's cache; `docker image prune -a` removes those and any other unused image.
 
+## Status
+
+| Part | State |
+| --- | --- |
+| Setup, run and teardown with `scripts/run.sh container` | Run end to end from a fresh clone, on Windows with Docker Desktop |
+| `scripts/run.ps1` and the `desktop` mode | Never run end to end |
+| Linux tools on PostgreSQL | 22 verified in the container |
+| Other databases | Seeded and counted; no tool has been driven against them yet |
+| Windows and macOS tools | None verified: the input drivers for both have never driven a tool |
+| Published results | None |
+
 ## Smaller runs
 
 ```bash
