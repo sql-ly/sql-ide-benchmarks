@@ -39,4 +39,6 @@ last_row: ["key ctrl+end"]
 # No copy_all: Ctrl+A selects the text of the page, which holds only the few rows on screen.
 full: {same_as_default: true}
 # R5 cannot be measured: WhoDB does not recognise the misspelled statement and asks "This query will modify your database" instead of sending it.
+unavailable:
+  R5: "asks for confirmation before running a statement it does not recognise, so the error never appears by itself"
 platforms: {linux: {verified: "0.142.0 on 2026-12-15"}}
