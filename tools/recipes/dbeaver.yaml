@@ -45,6 +45,7 @@ platforms:
   windows:
     vars: {bin: "{{app}}/dbeaver/dbeaver.exe"}
     keep: [AppData/Roaming/DBeaverData/drivers]
+    unavailable: {S1: "its very first start stops at a setup wizard, before the program itself is there"}
     open:  # the first-run wizard: three pages, then no usage statistics
       - "ifwindow Product Configuration | click 1757 1053 | wait 1 | click 1757 1053 | wait 1 | click 1757 1053 | wait 1 | click 22 143 | wait 0.5 | click 1855 1053"
       - "wait 8"

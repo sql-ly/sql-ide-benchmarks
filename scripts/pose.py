@@ -49,6 +49,12 @@ elif cmd == "do":
     wait(("done", "tool exited", "Traceback"), 120)
 elif cmd == "stop":
     send("quit")
+    if pid.exists():  # the next pose needs the port this one holds
+        import psutil
+        try:
+            psutil.Process(int(pid.read_text())).wait(60)
+        except (psutil.Error, ValueError):
+            pass
     sys.exit()
 if shot.exists():
     Image.open(shot).convert("RGB").resize((1280, 720)).save(S / "shot.jpg", quality=80)

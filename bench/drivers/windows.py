@@ -87,6 +87,8 @@ class Input(BaseInput):
 
     owner = None  # set to a function that lists the tool's process ids; from then on input can only go to the tool
     known = frozenset()
+    arranged = None
+    resized = {}  # window: how often its size was set again
     before = frozenset()  # the windows that were there before the tool started
     consoles = frozenset()  # console windows that came up while the tool ran
 
@@ -240,6 +242,20 @@ class Input(BaseInput):
                     raise
                 time.sleep(0.5)  # it was a splash screen, and it has closed by itself
         raise RuntimeError("no window of the tool stays open")
+
+    def rearrange(self, pids):
+        h, r = w.HWND(self.arranged), w.RECT()
+        if u.IsWindow(h) and u.IsWindowVisible(h):
+            # Some tools put their own size back a moment after the window appears. Three times is enough; a fixed size stays as it is.
+            u.GetWindowRect(h, ctypes.byref(r))
+            if r.right - r.left >= WIDTH - 4 and r.bottom - r.top >= HEIGHT - 4 or self.resized.get(self.arranged, 0) >= 3:
+                return
+            self.resized[self.arranged] = self.resized.get(self.arranged, 0) + 1
+        self._arrange(pids)
+
+    def ask_close(self, pids):
+        for x in self.windows(pids):
+            u.PostMessageW(w.HWND(x[0]), 0x0010, 0, 0)  # WM_CLOSE
 
     def _arrange(self, pids):
         wins = self.windows(pids)

@@ -54,7 +54,13 @@ def _startup(s):
     s.wait_window()
     shown = now()
     s.input.arrange([p.pid for p in s.tree.procs()])  # every tool then has to paint the same 1920x1080
-    out = s.measure(lambda: None, t0=t0, mask=False, quiet=2.0, timeout=120)
+    stop = threading.Event()
+    if hasattr(s.input, "rearrange"):
+        threading.Thread(target=s.keep_arranged, args=(stop,), daemon=True).start()
+    try:
+        out = s.measure(lambda: None, t0=t0, mask=False, quiet=2.0, timeout=120, until=s.has_text)
+    finally:
+        stop.set()
     out["window_ms"] = round((shown - t0) / 1e6, 1)
     return out
 
@@ -64,7 +70,7 @@ def first_launch(s):
     return _startup(s)
 
 
-@test("S2", "Relaunch with the profile already created", "Startup", fresh="relaunch")
+@test("S2", "Relaunch after the first-run pages were completed once", "Startup", fresh="relaunch")
 def relaunch(s):
     return _startup(s)
 

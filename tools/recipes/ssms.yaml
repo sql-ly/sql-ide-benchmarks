@@ -1,13 +1,28 @@
-# Never run yet. SSMS no longer takes a password on the command line, so the connection dialog has to be filled in.
-launch: ["{{programfiles}}/Microsoft SQL Server Management Studio 22/Release/Common7/IDE/SSMS.exe", "-S", "{{host}},{{port}}", "-d", "{{database}}", "-U", "{{user}}", "-C", "-nosplash"]
+# SQL Server only. The server, database and user come from the command line; SSMS no longer takes a password there, so the dialog asks for it.
+launch: ["{{programfiles}}/Microsoft SQL Server Management Studio 22/Release/Common7/IDE/SSMS.exe", "-S", "{{host}},{{port}}", "-d", "{{database}}", "-U", "{{user}}", "-C"]
 engines: {mssql: {}}
-process: ^ssms
-open: ["wait 15", "ifwindow Connect | type {{password}} | key enter", "wait 8", "arrange", "key ctrl+n", "settle 2"]
-run: ["key f5"]
+# Every test here starts with an empty profile. The very first start shows a sign-in page; "Skip and add accounts later" closes it. Then SSMS asks whether to connect to the server it
+# was given, fails without a password, and shows its connection dialog. It opens an empty query by itself.
+open:
+  - wait 12
+  - "click 776 356"
+  - wait 14
+  - "click 1128 617"
+  - wait 6
+  - "click 1207 578"
+  - wait 4
+  - "click 1170 470"
+  - "type {{password}}"
+  - "click 1199 762"
+  - wait 10
+  - settle 1.5
+focus_editor: ["click 1000 300"]
 after_paste: ["key esc"]
-cancel: ["key alt+pause"]
-focus_results: ["click 1000 800"]
+run: ["key f5"]
+cancel: ["click 316 79"]
+focus_results: ["click 900 760"]
 last_row: ["key ctrl+end"]
 copy_all: ["key ctrl+a", "key ctrl+c"]
+unavailable: {S1: "its very first start stops at a page that asks for a Microsoft or GitHub account, before the program itself is there"}
 full: {same_as_default: true}
 platforms: {windows: {}}

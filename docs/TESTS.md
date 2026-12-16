@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | **Startup** | | |
 | S1 | First launch with an empty profile | Window shown, first paint, ready, CPU, memory |
-| S2 | Relaunch with the profile already created | The same, as on the second day |
+| S2 | Relaunch after the first-run pages were completed once | The same, as on the second day |
 | S3 | Sit idle with an empty editor, connected | Baseline memory, per process |
 | S4 | Sit idle for 20 seconds | Background CPU use |
 | **Query, default settings** | | |

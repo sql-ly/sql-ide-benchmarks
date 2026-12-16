@@ -2,6 +2,7 @@
 import glob
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -181,7 +182,7 @@ class Session:
         """Returns t0, taken just before the process is created."""
         self.input.backdrop()
         if OS == "windows":
-            self.input.before, self.input.consoles = self.input.all_windows(), frozenset()
+            self.input.before, self.input.consoles, self.input.resized = self.input.all_windows(), frozenset(), {}
         self.input.move(*self.input.PARK)
         self.screen = Screen()
         self.screen.start()
@@ -413,18 +414,21 @@ class Session:
         mask = np.zeros_like(np.empty((HEIGHT // 40, WIDTH // 40), bool))
         for _, c in self.screen.since(t):
             mask |= c
-        mask = mask if mask.sum() <= TILES * 0.02 else np.zeros_like(mask)
+        return (mask if mask.sum() <= TILES * 0.02 else np.zeros_like(mask)) | self.ignored()
+
+    def ignored(self):
+        mask = np.zeros((HEIGHT // 40, WIDTH // 40), bool)
         for area in self.r.get("ignore", []):  # X Y WIDTH HEIGHT of a notification that comes and goes by itself
             x, y, w, h = map(int, area.split())
             mask[y // 40:-(-(y + h) // 40), x // 40:-(-(x + w) // 40)] = True
         return mask
 
-    def measure(self, action, wire=False, timeout=180, quiet=1.5, t0=None, mask=True, closing=False):
+    def measure(self, action, wire=False, timeout=180, quiet=1.5, t0=None, mask=True, closing=False, until=None):
         """Runs `action`, then waits until pixels, packets and CPU have all gone quiet.
 
         `wire` also waits for an answer from the server. `closing` accepts a dropped connection as that answer."""
         started = t0 is not None
-        mask = self.noise() if mask else None
+        mask = self.noise() if mask else self.ignored()
         # What the tool burns while nobody touches it (caret, animation, background work) is not work for this action.
         # During startup there is no resting level yet, so every tool is allowed a quarter of a core.
         rest = 25 if started else self.sampler.busy(1.3)
@@ -469,7 +473,7 @@ class Session:
             if gave_up:
                 timed_out = False
                 break
-            if self.sampler.busy() < floor and self.page()["done"]:
+            if self.sampler.busy() < floor and self.page()["done"] and (until is None or until(self.screen.frame)):
                 still = now(), self.sampler.samples[-1][1], ev, st, closed
                 self.still_frame = self.screen.frame
         ms = lambda t: None if t is None else round((t - t0) / 1e6, 1)
@@ -527,6 +531,33 @@ class Session:
                 ws.close()
         except (OSError, KeyError, StopIteration, websocket.WebSocketException):
             return {"done": False}  # too busy to answer is not finished
+
+    def has_text(self, frame):
+        """False for a splash screen, a logo or a blank window, however long it stands still."""
+        from PIL import Image
+
+        from . import ocr
+        p = STATE / "check.png"
+        Image.frombuffer("RGB", (frame.shape[1], frame.shape[0]), frame.tobytes(), "raw", "BGRX").save(p)
+        return not ocr.available() or len(re.findall(r"[^\W\d_]{3,}", ocr.read(p))) >= 5
+
+    def keep_arranged(self, stop):
+        """A splash screen comes first in many tools. When it makes way for the real window, that one gets the full size too."""
+        while not stop.wait(0.1):
+            try:
+                self.input.rearrange([p.pid for p in self.tree.procs()])
+            except RuntimeError:
+                pass  # nothing to bring to the front just now
+
+    def quit(self):
+        """Closes the tool the way a person does, so that it saves its settings. What is still there afterwards is stopped."""
+        if hasattr(self.input, "ask_close"):
+            for _ in range(2):
+                self.input.ask_close([p.pid for p in self.tree.procs()])
+                end = time.time() + 5
+                while self.alive() and time.time() < end:
+                    time.sleep(0.2)
+        self.close()
 
     def shows(self, pattern, frame=None):
         from . import ocr

@@ -27,3 +27,6 @@ platforms:
     focus_results: ["click 900 600"]
     # A progress bar in the title bar keeps moving for 1.4 seconds after the rows are complete.
     ignore: ["351 10 1165 36"]
+    # The second start asks whether to look for updates. The answer "Don't check" is stored here.
+    real_registry: ['Software\TablePlus']
+    seed_command: [reg, add, 'HKCU\Software\TablePlus\TablePlus\WinSparkle', /v, CheckForUpdates, /t, REG_SZ, /d, "0", /f]

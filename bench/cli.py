@@ -244,13 +244,18 @@ def run_tool(tool, tests, mode, rep, a, emit, out):
             if dead >= 3:
                 emit(tool, t, rep, error="not run: the tool failed three tests in a row")
                 continue
-            for attempt in range(4):
+            for attempt in range(10):
                 try:
                     try:
                         if t["fresh"] in ("launch", "relaunch"):
+                            if t["fresh"] == "relaunch":  # get past wizards and sign-in pages once; they are not what a relaunch shows
+                                fresh_open()
+                                s.quit()
+                                if s.intruded:
+                                    raise Disturbed(s.intruded)
                             close()
                             s = Session(tool, a.engine, mode)
-                            if t["fresh"] == "launch" or not s.home.exists():
+                            if t["fresh"] == "launch":
                                 s.reset_profile()
                         elif t["fresh"] == "open" or s is None or not s.alive():
                             fresh_open()

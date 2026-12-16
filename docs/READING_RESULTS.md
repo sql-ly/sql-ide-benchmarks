@@ -44,7 +44,7 @@ Rules of thumb, the same for every tool.
 | Test | What is measured | When you meet it |
 | --- | --- | --- |
 | S1 | First launch with an empty profile | You have just installed the tool and open it for the first time. |
-| S2 | Relaunch with the profile already created | You open it on an ordinary morning, with your connection already set up. |
+| S2 | Relaunch after the first-run pages were completed once | You open it on an ordinary morning, with your connection already set up. |
 | S3 | Memory when idle with an empty editor | It sits connected in the background while you work elsewhere. |
 | S4 | CPU used while idle for 20 seconds | It sits open and untouched while you read something else. |
 | Q1 | SELECT * from 100 rows, default settings | A quick look at a small table, the thing you do all day. |
