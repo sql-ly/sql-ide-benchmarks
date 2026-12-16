@@ -5,11 +5,15 @@ class BaseInput:
     """key("ctrl+shift+Return"), click(x, y), type("text"). `mod` is cmd on macOS and ctrl elsewhere."""
     MOD = "ctrl"
     scale = 1.0
+    HOLD = 0.04  # seconds a shortcut stays down; some tools look at the live modifier state when they handle the event
 
     def key(self, combo):
         names = [self.MOD if k == "mod" else k for k in combo.split("+")]
         for k in names:
             self._key(k, True)
+        if len(names) > 1:
+            self.flush()  # the press goes out at once, so holding it does not delay what is being timed
+            time.sleep(self.HOLD)
         for k in reversed(names):
             self._key(k, False)
         self.flush()

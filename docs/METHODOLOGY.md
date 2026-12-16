@@ -8,7 +8,7 @@
 4. A separate thread captures the screen as fast as the platform allows and records which 40x40 pixel tiles changed, and when.
 5. Another thread samples CPU time and memory of the whole process tree four times a second.
 
-The clock starts just before the key press. Nothing is read from a tool's own "query took 12 ms" label, because tools define that differently.
+The clock starts just before the key press. Shortcuts are held for 40 ms, as a person would, because some tools miss shorter ones. The press itself is sent at once. Only G3 sends two shortcuts in its timed part, so its figure includes one such hold for every tool with a two-shortcut recipe. Nothing is read from a tool's own "query took 12 ms" label, because tools define that differently.
 
 ## Measurements
 

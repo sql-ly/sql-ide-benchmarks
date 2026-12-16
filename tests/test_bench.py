@@ -82,6 +82,30 @@ def test_only_connections_open_before_the_action_count_as_closed():
     assert stats.d["closed"] == 123
 
 
+def test_shortcuts_are_held_but_single_keys_are_not():
+    from bench.drivers.base import BaseInput
+
+    class Fake(BaseInput):
+        def __init__(self):
+            self.log, self.pending = [], []
+
+        def _key(self, name, down):
+            self.pending.append((name, down))
+
+        def flush(self):
+            self.log.append((proxy.now(), self.pending))
+            self.pending = []
+    f = Fake()
+    t0 = proxy.now()
+    f.key("mod+v")
+    (pressed, down), (released, up) = f.log
+    assert down == [("ctrl", True), ("v", True)] and up == [("v", False), ("ctrl", False)]
+    assert (pressed - t0) / 1e6 < 20 and (released - pressed) / 1e6 >= f.HOLD * 900
+    f.log.clear()
+    f.key("a")
+    assert [e for _, e in f.log] == [[("a", True), ("a", False)]]
+
+
 def rec(rep, **kw):
     return {"tool": "dbeaver", "version": "1", "engine": "postgres", "test": "F4", "rep": rep, **kw}
 
