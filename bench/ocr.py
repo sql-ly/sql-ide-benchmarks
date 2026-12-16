@@ -7,7 +7,7 @@ from functools import lru_cache
 
 from .datagen import FIRST, LAST
 
-BAD = re.compile(r"heap space|out of memory|outofmemory|not enough memory|memory limit|query failed|allocation fail", re.I)
+BAD = re.compile(r"heap space|out of memory|outofmemory|not enough memory|memory limit|query failed|allocation fail|aw, snap", re.I)
 DATA = re.compile("|".join(FIRST + LAST) + r"|example\.com", re.I)
 
 
@@ -22,9 +22,22 @@ def read(png):
     return r.stdout
 
 
+def read_faint(png):
+    """A second look for small or pale text, such as a grey comment: twice the size, pure black and white."""
+    from PIL import Image, ImageStat
+    big = png.with_name(png.stem + "-bw.png")
+    i = Image.open(png).convert("L")
+    cut = 190 if ImageStat.Stat(i).mean[0] > 127 else 70  # pale text on white, or dim text on black
+    i.resize((i.width * 2, i.height * 2), Image.LANCZOS).point(lambda v: 255 if v > cut else 0).save(big)
+    try:
+        return read(big)
+    finally:
+        big.unlink(missing_ok=True)
+
+
 def shows(png, pattern):
     """True when the text is on screen, or when there is no OCR to say otherwise."""
-    return not available() or re.search(pattern, read(png), re.I) is not None
+    return not available() or any(re.search(pattern, t, re.I) for t in (read(png), read_faint(png)))
 
 
 def problem(png):

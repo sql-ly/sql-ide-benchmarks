@@ -20,4 +20,5 @@ focus_results: ["click 800 800"]
 last_row: ["key end"]
 copy_all: ["key ctrl+a", "key ctrl+c"]
 full: {same_as_default: true}
-platforms: {linux: {verified: "0.5.5 on 2026-12-15"}}
+unavailable: {E4: "its editor ignores Page Down"}
+platforms: {linux: {verified: "0.5.5 on 2026-12-16"}}

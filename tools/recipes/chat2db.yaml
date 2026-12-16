@@ -12,6 +12,15 @@ engines:
   postgres: {}
 open:
   - "wait 12"
+  # Settings > About Us: no alert about new versions. The setting lives in the embedded browser, so it cannot be seeded.
+  - "click 21 1059"
+  - "wait 2"
+  - "click 118 606"
+  - "wait 1"
+  - "click 327 294"
+  - "wait 0.5"
+  - "click 1885 101"
+  - "wait 1"
   - "click 60 155"
   - "wait 5"
   - "click 84 178"
@@ -35,6 +44,15 @@ full:
   # Results come in pages of 1,000 rows. The page size menu takes a custom number and remembers it; there is no "all" choice, so it is set above the largest table.
   open:
     - "wait 12"
+    # Settings > About Us: no alert about new versions. The setting lives in the embedded browser, so it cannot be seeded.
+    - "click 21 1059"
+    - "wait 2"
+    - "click 118 606"
+    - "wait 1"
+    - "click 327 294"
+    - "wait 0.5"
+    - "click 1885 101"
+    - "wait 1"
     - "click 60 155"
     - "wait 5"
     - "click 84 178"
@@ -72,4 +90,6 @@ full:
     - "key esc"
     - "wait 1"
     - "settle 1.5"
+unavailable:
+  R5: "its only message is a notice that closes itself after about three seconds, before this benchmark can confirm it"
 platforms: {linux: {verified: "5.3.9-beta.2 on 2026-12-16"}}

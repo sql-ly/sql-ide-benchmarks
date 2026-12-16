@@ -17,4 +17,4 @@ last_row: ["type G"]
 # Y asks before copying every row; the second Y confirms.
 copy_all: ["type Y", "wait 0.2", "type Y"]
 full: {same_as_default: true}
-platforms: {linux: {verified: "0.4.7 on 2026-12-15"}}
+platforms: {linux: {verified: "0.4.7 on 2026-12-16"}}

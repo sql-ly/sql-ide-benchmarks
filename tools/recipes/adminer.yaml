@@ -1,7 +1,36 @@
 launch: []
-server: ["php", "-S", "127.0.0.1:8085", "{{app}}/adminer-*.php"]
+# Apache, because PHP's built-in test server hangs up on a browser that is too busy to read for a while, and the page then ends halfway.
+server: ["apache2", "-f", "{{home}}/apache.conf", "-D", "FOREGROUND"]
+whole_page: 'document.querySelector("textarea[name=query], input[name=\"auth[server]\"], #menu")'
 url: "http://127.0.0.1:8085/"
 seed:
+  - path: apache.conf
+    text: |
+      ServerRoot "/usr/lib/apache2"
+      ServerName 127.0.0.1
+      Listen 127.0.0.1:8085
+      PidFile "{{home}}/apache.pid"
+      ErrorLog "{{home}}/apache.log"
+      Mutex file:{{home}}
+      Timeout 600
+      LoadModule mpm_prefork_module modules/mod_mpm_prefork.so
+      LoadModule authz_core_module modules/mod_authz_core.so
+      LoadModule dir_module modules/mod_dir.so
+      Include /etc/apache2/mods-available/php*.load
+      DocumentRoot "{{home}}/www"
+      <FilesMatch "\.php$">
+        SetHandler application/x-httpd-php
+      </FilesMatch>
+      <Directory "{{home}}/www">
+        Require all granted
+      </Directory>
+      DirectoryIndex index.php
+      # The same limits as PHP on the command line: none.
+      php_admin_value memory_limit -1
+      php_admin_value max_execution_time 0
+  - path: www/index.php
+    text: |
+      <?php include glob("{{app}}/adminer-*.php")[0];
   - path: browser/Default/Preferences
     text: '{"credentials_enable_service": false}'
 engines:
@@ -63,5 +92,5 @@ last_row: ["key ctrl+end"]
 copy_all: ["key ctrl+a", "key ctrl+c"]
 # "Limit rows" under the editor is empty by default, so every row is written into the page.
 full: {same_as_default: true}
-# Not verified: with 100,000 rows the first screen is painted in about 6 seconds, but the browser finishes the page only after about 97 seconds. final_ms shows the first, and busy_ms can stop early, with still_busy false, when CPU use dips for a second. G2 fails because the browser stops answering, possibly because of the 8 GB container limit.
+# Not verified: with 100,000 rows the browser tab crashed at an 8 GB container limit, so F3, G1 and G2 need a try with more memory. The other tests are right.
 platforms: {linux: {}}

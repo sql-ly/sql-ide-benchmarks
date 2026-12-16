@@ -10,6 +10,8 @@ $ErrorActionPreference = 'Stop'
 Set-Location (Split-Path $PSScriptRoot)
 $engines = if ($env:ENGINES) { $env:ENGINES -split '\s+' } else { @('postgres') }
 $tier = if ($env:MAX_TIER) { $env:MAX_TIER } else { '5m' }
+# Install only what will run: the --tools given for the run, or every verified tool.
+$i = [array]::IndexOf($Rest, '--tools'); $only = if ($i -ge 0) { @('--tools', $Rest[$i + 1]) } else { @() }
 $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 $py = '.venv\Scripts\python.exe'
 function Invoke-Checked { $exe, $rest = $args; & $exe @rest; if ($LASTEXITCODE) { throw "$exe failed with exit code $LASTEXITCODE" } }
@@ -28,8 +30,8 @@ switch ($Mode) {
             Invoke-Checked docker @compose build runner
             Invoke-Checked docker @compose up -d --no-deps runner
             Start-Sleep 3
-            Invoke-Checked docker @inBox install
-        } else { Invoke-Checked $py -m bench install }
+            Invoke-Checked docker @inBox install @only
+        } else { Invoke-Checked $py -m bench install @only }
         foreach ($e in $engines) {
             Invoke-Checked $py -m bench db use --engines $e
             $run = @('run', '--engine', $e, '--max-tier', $tier, '--out', "$stamp-$Mode-$e") + $Rest

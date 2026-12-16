@@ -45,12 +45,12 @@ open:
   - settle 1
 focus_editor: ["click 1000 450"]
 after_paste: ["key esc"]
-# Upper case: the Linux driver does not know "f5".
-run: ["key F5"]
+run: ["key f5"]
 cancel: ["click 775 113"]
 focus_results: ["click 1150 832"]
 # No last_row and no copy_all: the grid shows pages of 1,000 rows, so Ctrl+End stops at row 1,000 and Ctrl+A then Ctrl+C copies 1,000 rows.
 # The toolbar says "No limit": pgAdmin fetches every row from the database and hands the grid one page at a time.
 full: {same_as_default: true}
-# Not verified: every step works on 9.20 and every screenshot is right, but final_ms can be up to 3 seconds too high. The Dashboard tab, open by default, asks the server for its charts every 5 seconds even while hidden, and the harness counts that answer as the last byte of the query. Closing the tab would hide this, but it is not what a user gets by default.
-platforms: {linux: {}}
+# The green "Successfully run" message in the bottom right corner, which closes itself after 3 seconds. Its left edge moves with the length of the text.
+ignore: ["1300 1021 602 40"]
+platforms: {linux: {verified: "9.20 on 2026-12-16"}}

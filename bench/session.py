@@ -58,6 +58,7 @@ class Session:
         self.input, self.screen, self.sampler, self.tree, self.server = Input(), None, None, None, None
         self.wire = proxy.Client()
         self.procs = []
+        self.still_frame = None  # the screen at the moment the last result stood still
         app = TOOLS_DIR / tool["id"] / "app"
         files = engine in ("sqlite", "duckdb")
         self.vars = {
@@ -146,7 +147,8 @@ class Session:
     def _spawn(self, argv, log):
         fh = open(self.home / log, "ab")
         p = subprocess.Popen([self._glob(self.sub(a)) for a in argv], env=self.env(), cwd=self.home, stdout=fh, stderr=fh,
-                             stdin=subprocess.DEVNULL)
+                             stdin=subprocess.DEVNULL,
+                             start_new_session=OS != "windows")  # Apache signals its whole process group when it stops
         self.procs.append(p)
         return p
 
@@ -365,6 +367,7 @@ class Session:
         grabs = len(self.screen.grabs)
         self.wire.reset()
         t0 = t0 or now()
+        wall = time.time() * 1000 - (now() - t0) / 1e6
         action()
         timed_out, idle_at, gave_up, still = True, None, False, None
         while now() - t0 < timeout * 1e9:
@@ -399,8 +402,9 @@ class Session:
             if gave_up:
                 timed_out = False
                 break
-            if self.sampler.busy() < floor and self.loaded():
+            if self.sampler.busy() < floor and self.page()["done"]:
                 still = now(), self.sampler.samples[-1][1], ev, st, closed
+                self.still_frame = self.screen.frame
         ms = lambda t: None if t is None else round((t - t0) / 1e6, 1)
         rows_at = None
         if st["s2c_first"]:
@@ -425,33 +429,47 @@ class Session:
             "capture_ms": round(float(np.median(g)), 1) if len(g) else None,
             **self.sampler.window(t0, now()),
         }
+        page = self.page()
+        if page.get("end", 0) > wall and out["final_ms"] is not None:  # this action loaded a new page
+            out["page_loaded_ms"] = round(page["end"] - wall, 1)
+            out["final_ms"] = max(out["final_ms"], out["page_loaded_ms"])
+        if page.get("whole") is False and not timed_out:
+            out["invalid"] = "the page was cut off before its end"
         if not ev and not timed_out:
             out["no_visible_change"] = True
         if closed:
             out["dropped_connection"] = True
         return out
 
-    def loaded(self):
-        """For web tools, whether the browser has finished the page. Asked only once screen, packets and CPU are quiet."""
+    def page(self):
+        """For web tools, what the browser says about the page. Asked only once screen, packets and CPU are quiet.
+
+        `whole` is the recipe's own test for the end of the page, because a page that was cut off also counts as complete."""
         if self.tool["kind"] != "web":
-            return True
+            return {"done": True}
+        js = ("({done: document.readyState == 'complete', end: performance.timing.loadEventEnd, "
+              f"whole: !!({self.r.get('whole_page', 'true')})}})")
         import websocket
         try:
             tabs = json.load(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json", timeout=2))
             page = next(t for t in tabs if t["type"] == "page" and not t["url"].startswith("devtools"))
             ws = websocket.create_connection(page["webSocketDebuggerUrl"], timeout=2, origin=f"http://127.0.0.1:{CDP_PORT}")
             try:
-                ws.send(json.dumps({"id": 1, "method": "Runtime.evaluate", "params": {"expression": "document.readyState"}}))
-                return json.loads(ws.recv())["result"]["result"]["value"] == "complete"
+                ws.send(json.dumps({"id": 1, "method": "Runtime.evaluate", "params": {"expression": js, "returnByValue": True}}))
+                return json.loads(ws.recv())["result"]["result"]["value"]
             finally:
                 ws.close()
         except (OSError, KeyError, StopIteration, websocket.WebSocketException):
-            return False  # too busy to answer is not finished
+            return {"done": False}  # too busy to answer is not finished
 
-    def shows(self, pattern):
+    def shows(self, pattern, frame=None):
         from . import ocr
         p = STATE / "check.png"
-        self.shot(p)
+        if frame is None:
+            self.shot(p)
+        else:
+            from PIL import Image
+            Image.frombuffer("RGB", (frame.shape[1], frame.shape[0]), frame.tobytes(), "raw", "BGRX").save(p)
         return ocr.shows(p, pattern)
 
     def shot(self, path):

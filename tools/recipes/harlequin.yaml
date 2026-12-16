@@ -22,4 +22,4 @@ copy_all: ["key ctrl+a", "key ctrl+c"]
 full:
   # Out of the box every row is fetched but the viewer keeps only the first 100,000.
   launch: ["{{app}}/bin/harlequin", -a, postgres, --viewer-max-rows, "-1", "postgresql://{{user}}:{{password}}@{{host}}:{{port}}/{{database}}"]
-platforms: {linux: {verified: "2.18.0 on 2026-12-15"}}
+platforms: {linux: {verified: "2.18.0 on 2026-12-16"}}

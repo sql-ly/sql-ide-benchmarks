@@ -4,7 +4,7 @@ import time
 import numpy as np
 
 from .config import TIERS
-from .datagen import big_script
+from .datagen import FIRST, LAST, big_script
 from .observe import TILES, drop_blinks, intervals_ms, now, pct, tiles_changed
 from .session import ToolFailed
 
@@ -134,7 +134,8 @@ def tiny(s):
 def error(s):
     # Some tools reject bad SQL themselves, so this cannot wait for the server.
     out = run_query(s, "SELEC * FRM rows_100;", wire=False, timeout=30)
-    if not s.shows("error|syntax|unexpected|invalid|unknown|failed|place select"):
+    # Looked for on the first still screen, because some tools show it only for a few seconds.
+    if not s.shows(r"error|syntax|unexpected|invalid|unknown|failed|place select|unreadable|can.?t parse", s.still_frame):
         raise ToolFailed("no error message on screen")
     return out
 
@@ -345,6 +346,8 @@ def mem_held(s):
 def mem_released(s):
     before = sum(s.tree.memory().values())
     out = run_query(s, select("1m", s.engine), timeout=420)
+    if not s.shows("|".join(FIRST + LAST)) or s.shows("heap space|out of memory"):
+        raise ToolFailed("the 1,000,000 rows were never shown, so there is nothing to release")
     clear_grid(s)
     time.sleep(15)
     return {"must_fetch": 1_000_000, "tier": "1m", "wire_mb": out["wire_mb"], "timed_out": out["timed_out"],

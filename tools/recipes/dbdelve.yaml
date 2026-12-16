@@ -52,4 +52,4 @@ full:
         user = "{{user}}"
         sslmode = "disable"
         engine = "{{engine}}"
-platforms: {linux: {verified: "0.8.1 on 2026-12-15"}}
+platforms: {linux: {verified: "0.8.1 on 2026-12-16"}}

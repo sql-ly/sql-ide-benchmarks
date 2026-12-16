@@ -1,6 +1,19 @@
 launch: ["{{app}}/DbSchema/DbSchema"]
 # The driver is downloaded once. The licence state is kept so that a new profile for every test does not restart the 15-day Pro trial; when it ends, DbSchema carries on as its free Community Edition.
 keep: [.DbSchema/drivers, .DbSchema/config/license-state.mirror, .java/.userPrefs/java]
+# No update checks at startup: the first file covers database drivers, the second DbSchema itself.
+seed:
+  - path: .DbSchema/config/Configuration.properties
+    text: |
+      dbschema.store.version=1
+      updates.jdbcAutomaticCheckForNewDrivers=false
+  - path: .java/.userPrefs/com/install4j/installations/prefs.xml
+    text: |
+      <?xml version="1.0" encoding="UTF-8" standalone="no"?>
+      <!DOCTYPE map SYSTEM "http://java.sun.com/dtd/preferences.dtd">
+      <map MAP_XML_VERSION="1.0">
+        <entry key="updateSchedule0607-8447-0273-3287" value="never"/>
+      </map>
 engines:
   postgres: {}
 # Connections are stored encrypted, so the form is filled in.
@@ -39,7 +52,7 @@ open:
   - "settle 1.5"
 focus_editor: ["click 1200 670"]
 run: ["key ctrl+enter"]
-# The Stop button.
+# The Stop button; it has no key. In some sessions the left pane opens 288 pixels wide instead of 390, which moves the button to 885 638. This click then misses and R6 wrongly says that the cancel did nothing, so the recipe is not marked verified.
 cancel: ["click 985 638"]
 focus_results: ["click 700 960"]
 last_row: ["key ctrl+end"]
@@ -50,8 +63,9 @@ full:
     - path: .DbSchema/config/Configuration.properties
       text: |
         dbschema.store.version=1
+        updates.jdbcAutomaticCheckForNewDrivers=false
         sql.recordsPerPage=10000000
     - path: .DbSchema/config/dbms/PostgreSQL/settings1.5.properties
       text: |
         behaviour.transaction.recordsPerPage=10000000
-platforms: {linux: {verified: "10.7.0 on 2026-12-15"}}
+platforms: {linux: {}}
