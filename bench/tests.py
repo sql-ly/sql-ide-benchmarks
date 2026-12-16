@@ -186,10 +186,9 @@ def _scroll(s, press, presses=60, gap=0.04):
     s.check()
     moved(s, before)
     gaps = intervals_ms(ev)
-    g = np.diff(s.screen.grabs[a:]) / 1e6
     return {"frames": len(ev), "frame_p50_ms": pct(gaps, 50), "frame_p95_ms": pct(gaps, 95), "frame_max_ms": pct(gaps, 100),
             "lag_after_release_ms": round(max(0, (ev[-1][0] - t1) / 1e6), 1) if ev else None,
-            "capture_ms": round(float(np.median(g)), 1) if len(g) else None, **s.sampler.window(t0, now())}
+            "capture_ms": s.screen.step_ms(a), **s.sampler.window(t0, now())}
 
 
 @test("G1", "Scroll a 100,000 row result", "Grid", mode="full", needs=("focus_results",), headline="frame_p95_ms")
@@ -273,9 +272,8 @@ def _typing(s, n=40):
     s.settle(quiet=0.5, timeout=20)
     if not s.shows("[cdef]{3,4}gh"):  # a spinner or a blinking button also changes pixels
         raise ToolFailed("the typed text is not on screen")
-    g = np.diff(s.screen.grabs[-200:]) / 1e6
     return {"key_p50_ms": pct(lat, 50), "key_p95_ms": pct(lat, 95), "key_max_ms": pct(lat, 100),
-            "capture_ms": round(float(np.median(g)), 1)}
+            "capture_ms": s.screen.step_ms(-200)}
 
 
 def _load_script(s, size):

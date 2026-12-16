@@ -1,6 +1,7 @@
+vars: {data: .local/share/tusk}
 launch: ["{{app}}/usr/bin/tusk"]
 seed:
-  - path: .local/share/tusk/connections.json
+  - path: "{{data}}/connections.json"
     text: |
       [{"engine": "{{engine}}", "name": "Bench", "host": "{{host}}", "port": {{port}}, "database": "{{database}}", "user": "{{user}}", "ssl": "Disable", "last_used": 1765000000}]
 # Tusk reads the password from the Secret Service.
@@ -19,4 +20,9 @@ unavailable:
   R6: "a running query has no stop button or key, only the server process list"
   G2: "the result grid has no jump to the last row; End goes to the last column"
   G3: "copy does nothing in a query result, only in table tabs"
-platforms: {linux: {verified: "0.2.1 on 2026-12-16"}}
+platforms:
+  linux: {verified: "0.2.1 on 2026-12-16"}
+  windows:
+    launch: ["{{app}}/Tusk.exe"]
+    vars: {data: AppData/Roaming/tusk}
+    seed_command: ["{{python}}", -m, bench.wincred, put, "Bench.tusk-postgres", Bench, "{{password}}"]

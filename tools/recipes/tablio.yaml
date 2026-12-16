@@ -46,4 +46,7 @@ unavailable:
   E5: "the editor refuses text copied from another program under this benchmark's clipboard, which may be the fault of that clipboard"
   E6: "the editor refuses text copied from another program under this benchmark's clipboard, which may be the fault of that clipboard"
   E7: "the editor refuses text copied from another program under this benchmark's clipboard, which may be the fault of that clipboard"
-platforms: {linux: {verified: "0.5.7 on 2026-12-16"}}
+platforms:
+  linux: {verified: "0.5.7 on 2026-12-16"}
+  windows:
+    launch: ["{{app}}/PFiles/Tablio/tablio.exe"]

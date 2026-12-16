@@ -1,9 +1,12 @@
 import time
 
+from ..config import HEIGHT, WIDTH
+
 
 class BaseInput:
     """key("ctrl+shift+Return"), click(x, y), type("text"). `mod` is cmd on macOS and ctrl elsewhere."""
     MOD = "ctrl"
+    PARK = (WIDTH - 1, HEIGHT - 1)  # where the pointer waits during startup
     scale = 1.0
     pressed = None  # when the first key or button since it was last cleared went down; timing starts here, not at the pointer move before it
     HOLD = 0.04  # seconds a shortcut stays down; some tools look at the live modifier state when they handle the event
@@ -40,6 +43,13 @@ class BaseInput:
 
     def flush(self):
         pass
+
+    def backdrop(self):
+        """Hides everything else on the screen, so that only the tool can change a pixel."""
+
+    def intruders(self):
+        """Titles of windows that cover the tool but do not belong to it, such as a chat message that popped up."""
+        return []
 
     def display_info(self):
         return {}

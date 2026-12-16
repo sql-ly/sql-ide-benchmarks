@@ -5,6 +5,7 @@ import os
 import shutil
 import subprocess
 import sys
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -58,6 +59,7 @@ class Session:
         self.input, self.screen, self.sampler, self.tree, self.server = Input(), None, None, None, None
         self.wire = proxy.Client()
         self.procs = []
+        self.intruded = None  # the class name of a window that does not belong to the tool and covered it
         self.still_frame = None  # the screen at the moment the last result stood still
         app = TOOLS_DIR / tool["id"] / "app"
         files = engine in ("sqlite", "duckdb")
@@ -94,6 +96,9 @@ class Session:
                 shutil.move(self.home / k, kept / k)
         shutil.rmtree(self.home, ignore_errors=True)
         self.home.mkdir(parents=True)
+        if OS == "windows":  # Windows refuses to name a profile folder that does not exist, and some tools then crash
+            for d in ("Roaming", "Local/Temp", "LocalLow"):
+                (self.home / "AppData" / d).mkdir(parents=True)
         if kept.exists():
             shutil.copytree(kept, self.home, dirs_exist_ok=True)
         for f in self.r.get("seed", []):
@@ -154,7 +159,8 @@ class Session:
 
     def launch(self):
         """Returns t0, taken just before the process is created."""
-        self.input.move(WIDTH - 1, HEIGHT - 1)
+        self.input.backdrop()
+        self.input.move(*self.input.PARK)
         self.screen = Screen()
         self.screen.start()
         time.sleep(0.3)
@@ -177,9 +183,19 @@ class Session:
         if self.server:
             server_tree, main = Tree(self.server.pid), self.tree.procs
             self.tree.procs = lambda: main() + server_tree.procs()
+        self.input.owner = lambda: [p.pid for p in self.tree.procs()]
         self.sampler = Sampler(self.tree)
         self.sampler.start()
+        threading.Thread(target=self._watch, daemon=True).start()
         return t0
+
+    def _watch(self):
+        """Notes every window from outside that covers the tool while it is being timed."""
+        while self.screen.on:
+            seen = self.input.intruders()
+            if seen:
+                self.intruded = seen[0]
+            time.sleep(0.1)
 
     def program(self):
         """What really ran, read from the program file itself. An app can update itself after it was installed."""
@@ -229,6 +245,7 @@ class Session:
         self.settle(quiet=1.0, timeout=30)
 
     def close(self):
+        self.input.owner = lambda: []  # nothing may be typed once the tool is gone
         for x in (self.screen, self.sampler):
             if x:
                 x.stop()
@@ -283,7 +300,7 @@ class Session:
             elif op == "js":
                 self.js(arg)
             elif op == "park":
-                self.input.move(WIDTH - 1, HEIGHT - 1)
+                self.input.move(*self.input.PARK)
             else:
                 raise ValueError(f"unknown step {item!r}")
             time.sleep(0.08)
@@ -430,7 +447,6 @@ class Session:
         rows_at = None
         if st["s2c_first"]:
             rows_at = next((t for t, c in ev if t >= st["s2c_first"] and c.sum() >= TILES * 0.01), None)
-        g = np.diff(self.screen.grabs[grabs:]) / 1e6
         # "Final" is the last substantial paint (1% of the window). A status icon or a fading scrollbar two seconds later
         # is not the result arriving, so it only counts towards quiet_ms. Tiny results fall back to any paint.
         big = [t for t, c in ev if c.sum() >= TILES * 0.01]
@@ -447,7 +463,7 @@ class Session:
             # The screen can be finished while the tool is not. busy_ms is when its CPU use last stood above its own idle level.
             "busy_ms": ms(self.sampler.last_busy(t0, still[0] if still else now(), floor)), "still_busy": gave_up,
             "timed_out": timed_out, "wire_mb": round(st["s2c_bytes"] / 1e6, 3),
-            "capture_ms": round(float(np.median(g)), 1) if len(g) else None,
+            "capture_ms": self.screen.step_ms(grabs),
             **self.sampler.window(t0, now()),
         }
         page = self.page()
@@ -497,6 +513,11 @@ class Session:
         """Proof of what was on screen. Saved with the results so anyone can check a number."""
         import mss
         import mss.tools
+        end = time.time() + 60
+        while self.input.intruders():  # somebody's chat message has no place in a published screenshot
+            if time.time() > end:
+                raise ToolFailed("another window covers the tool, so no screenshot was taken")
+            time.sleep(0.5)
         path.parent.mkdir(parents=True, exist_ok=True)
         with mss.mss() as s:
             i = s.grab({"left": 0, "top": 0, "width": WIDTH, "height": HEIGHT})

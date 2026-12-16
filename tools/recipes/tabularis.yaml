@@ -17,7 +17,7 @@ seed_command:
     d = "{{home}}/{{plugins}}/postgresql"
     if not os.path.exists(d + "/postgresql-plugin"):
         u = "https://registry.tabularis.dev/api/plugins/postgresql/releases/1.0.0-rc.17?os=linux&arch=x64&redirect=1"
-        zipfile.ZipFile(io.BytesIO(urllib.request.urlopen(u, timeout=60).read())).extractall(d)
+        zipfile.ZipFile(io.BytesIO(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "sql-gui-bench"}), timeout=60).read())).extractall(d)
         os.chmod(d + "/postgresql-plugin", 0o755)
     # A permanently animated community callout covers the corner of the window until it is dismissed.
     c = sqlite3.connect("{{home}}/.config/tabularis/tabularis.db")
@@ -50,4 +50,30 @@ full:  # "All" in the page size menu under the first result; it then holds for e
     - "wait 1"
     - "click 1524 601"
     - "settle 2"
-platforms: {linux: {verified: "0.36.0 on 2026-12-15"}}
+platforms:
+  linux: {verified: "0.36.0 on 2026-12-15"}
+  windows:
+    launch: ["{{app}}/tabularis.exe"]
+    vars: {plugins: AppData/Roaming/tabularis/plugins/drivers}
+    keep: [AppData/Roaming/tabularis/plugins/drivers]
+    seed:
+      - path: AppData/Roaming/tabularis/config.json
+        text: '{"showWelcome": false, "checkForUpdates": false, "autoCheckUpdatesOnStartup": false, "activeExternalDrivers": ["postgresql"]}'
+      - path: AppData/Roaming/tabularis/connections.json
+        text: |
+          {"groups": [], "connections": [{"id": "11111111-1111-4111-8111-111111111111", "name": "Bench", "params": {"driver": "postgresql",
+           "host": "{{host}}", "port": {{port}}, "username": "{{user}}", "password": "{{password}}", "database": "{{database}}",
+           "connection_uri_in_keychain": false, "save_in_keychain": false, "ssh_enabled": false, "k8s_enabled": false, "ssm_enabled": false}}]}
+    seed_command:
+      - "{{python}}"
+      - -c
+      - |
+        import io, os, sqlite3, urllib.request, zipfile
+        d = r"{{home}}/{{plugins}}/postgresql"
+        if not os.path.exists(d + "/postgresql-plugin.exe"):
+            u = "https://registry.tabularis.dev/api/plugins/postgresql/releases/1.0.0-rc.17?os=win&arch=x64&redirect=1"
+            zipfile.ZipFile(io.BytesIO(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "sql-gui-bench"}), timeout=60).read())).extractall(d)
+        c = sqlite3.connect(r"{{home}}/AppData/Roaming/tabularis/tabularis.db")
+        c.execute("CREATE TABLE ui_state (key TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL, updated_at INTEGER NOT NULL)")
+        c.execute("INSERT INTO ui_state VALUES ('tabularis:discord-callout-v2-dismissed', 'true', 1797395609146)")
+        c.commit()

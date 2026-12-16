@@ -17,4 +17,16 @@ last_row: ["key ctrl+end"]
 # Edit > Copy all lines from listing. Ctrl+C in the grid copies one cell only.
 copy_all: ["click 55 11", "click 200 160"]
 full: {same_as_default: true}
-platforms: {linux: {verified: "12.23 on 2026-12-15"}}
+platforms:
+  linux: {verified: "12.23 on 2026-12-15"}
+  windows:
+    launch: ["{{app}}/heidisql.exe", "-n", "8", "-l", "libpq-17.dll", "-h", "{{host}}", "-P", "{{port}}", "-u", "{{user}}", "-p", "{{password}}", "--databases={{database}}"]
+    # The portable edition keeps its settings beside the program.
+    seed:
+      - path: "{{app}}/portable_settings.txt"
+        text: "Updatecheck<|||>3<|||>0\n"
+    open: ["click 430 88", "settle 1", "click 900 200"]
+    focus_editor: ["key esc", "wait 0.3", "click 900 200"]
+    run: ["key f9"]
+    cancel: ["click 786 64"]
+    copy_all: ["click 49 40", "click 187 173"]

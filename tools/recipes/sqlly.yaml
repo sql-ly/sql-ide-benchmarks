@@ -36,9 +36,11 @@ platforms:
     verified: 1.57.1.0 on 2026-12-15
   windows:
     launch: ["{{app}}/SQLLY.exe"]
-    real_paths: ["{{appdata}}/SQLLY"]
-    vars: {cfg: "{{appdata}}/SQLLY", data: "{{appdata}}/SQLLY"}
-    copy_all: ["key win+a", "key win+c"]
+    # Windows derives AppData from USERPROFILE, which the benchmark points at its own folder, so a real profile is never touched.
+    vars: {cfg: AppData/Roaming/SQLLY, data: AppData/Roaming/SQLLY}
+    # Ctrl+A selects nothing in its grid on Windows; the corner of the header selects every row.
+    copy_all: ["click 340 840", "key ctrl+c"]
+    verified: 1.57.1.0 on 2026-12-16
   macos:
     launch: ["{{app}}/SQLLY.app/Contents/MacOS/SQLLY"]
     vars: {cfg: "Library/Application Support/SQLLY", data: "Library/Application Support/SQLLY"}

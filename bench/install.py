@@ -153,6 +153,12 @@ def unpack(archive, dest):
     elif n.endswith(".msi"):
         # An administrative install only unpacks; nothing is registered with Windows.
         subprocess.run(["msiexec", "/a", str(archive), "/qn", f"TARGETDIR={dest}"], check=True)
+    elif n.endswith("portable.exe"):
+        # These unpack a 7-Zip archive to a temporary folder on every start, which an installed copy does not. Unpack it once, here.
+        data = archive.read_bytes()
+        inner = archive.with_suffix(".7z")
+        inner.write_bytes(data[data.index(b"7z\xbc\xaf\x27\x1c\x00"):])
+        subprocess.run([os.environ["SystemRoot"] + r"\System32\tar.exe", "-xf", str(inner), "-C", str(dest)], check=True)
     else:
         target = dest / archive.name
         shutil.copy(archive, target)

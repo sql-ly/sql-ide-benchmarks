@@ -92,4 +92,8 @@ full:
     - "settle 1.5"
 unavailable:
   R5: "its only message is a notice that closes itself after about three seconds, before this benchmark can confirm it"
-platforms: {linux: {verified: "5.3.9-beta.2 on 2026-12-16"}}
+platforms:
+  linux: {verified: "5.3.9-beta.2 on 2026-12-16"}
+  windows:
+    launch: ["{{app}}/Chat2DB Community/Chat2DB Community.exe"]
+    seed_command: []

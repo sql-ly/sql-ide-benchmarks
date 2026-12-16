@@ -1,6 +1,7 @@
+vars: {profiles: .local/share/dbdelve/profiles.toml}
 launch: ["{{app}}/dbdelve-*/dbdelve"]
 seed:
-  - path: .local/share/dbdelve/profiles.toml
+  - path: "{{profiles}}"
     text: |
       active = "bench"
 
@@ -34,7 +35,7 @@ copy_all: ["key ctrl+shift+p", "type Copy Results", "key enter"]
 full:
   # 0 is the "no limit" choice of the row limit menu; the default is 1,000.
   seed:
-    - path: .local/share/dbdelve/profiles.toml
+    - path: "{{profiles}}"
       text: |
         active = "bench"
 
@@ -52,4 +53,9 @@ full:
         user = "{{user}}"
         sslmode = "disable"
         engine = "{{engine}}"
-platforms: {linux: {verified: "0.8.1 on 2026-12-16"}}
+platforms:
+  linux: {verified: "0.8.1 on 2026-12-16"}
+  windows:
+    launch: ["{{app}}/dbdelve-*/dbdelve.exe"]
+    vars: {profiles: AppData/Roaming/dbdelve/profiles.toml}
+    seed_command: ["{{python}}", -m, bench.wincred, put, "bench.dbdelve", bench, "{{password}}"]

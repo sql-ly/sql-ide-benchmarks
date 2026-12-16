@@ -44,5 +44,13 @@ platforms:
     verified: 26.3.0 on 2026-12-15
   windows:
     vars: {bin: "{{app}}/dbeaver/dbeaver.exe"}
+    keep: [AppData/Roaming/DBeaverData/drivers]
+    open:  # the first-run wizard: three pages, then no usage statistics
+      - "ifwindow Product Configuration | click 1757 1053 | wait 1 | click 1757 1053 | wait 1 | click 1757 1053 | wait 1 | click 22 143 | wait 0.5 | click 1855 1053"
+      - "wait 8"
+      - "arrange"
+      - "wait 12"  # the question about the driver comes well after the main window
+      - "ifwindow Driver settings | click 900 900 | wait 0.5 | key enter | wait 15"  # the click brings the question to the front
+      - "settle 2"
   macos:
     vars: {bin: "{{app}}/DBeaver.app/Contents/MacOS/dbeaver"}

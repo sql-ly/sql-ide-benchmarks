@@ -185,6 +185,10 @@ def cmd_run(a):
     write(out)
 
 
+class Disturbed(Exception):
+    """Another program's window covered the tool, so whatever was measured says nothing about the tool."""
+
+
 def run_tool(tool, tests, mode, rep, a, emit, out):
     from . import ocr
     from .session import Session, ToolFailed
@@ -209,6 +213,8 @@ def run_tool(tool, tests, mode, rep, a, emit, out):
     seen, plain = {}, emit
 
     def emit(tool, test, rep, **data):
+        if s and s.intruded and not data.get("skipped"):
+            raise Disturbed(s.intruded)
         plain(tool, test, rep, **({} if data.get("skipped") else seen), **data)
 
     first = Session(tool, a.engine, mode)
@@ -235,38 +241,51 @@ def run_tool(tool, tests, mode, rep, a, emit, out):
             if dead >= 3:
                 emit(tool, t, rep, error="not run: the tool failed three tests in a row")
                 continue
-            try:
-                if t["fresh"] in ("launch", "relaunch"):
+            for attempt in range(4):
+                try:
+                    try:
+                        if t["fresh"] in ("launch", "relaunch"):
+                            close()
+                            s = Session(tool, a.engine, mode)
+                            if t["fresh"] == "launch" or not s.home.exists():
+                                s.reset_profile()
+                        elif t["fresh"] == "open" or s is None or not s.alive():
+                            fresh_open()
+                        served(a.engine, reset=True)
+                        data = t["fn"](s)
+                        data.update(check_rows(a.engine, data, served(a.engine)))
+                        png = out / "screens" / f"{tool['id']}-{t['id']}-{rep}.png"
+                        if rep == 1 or "tier" in data:
+                            s.shot(png)
+                        if "tier" in data and t["id"] != "M2" and not data.get("invalid"):
+                            why = ocr.problem(png)
+                            if why:
+                                data["invalid"] = why
+                        if rep > 1 and not data.get("invalid"):
+                            png.unlink(missing_ok=True)
+                        emit(tool, t, rep, **data)
+                        dead = 0
+                        if data.get("invalid") or data.get("timed_out"):
+                            close()  # never hand a stuck or broken session to the next test
+                    except (ToolFailed, subprocess.SubprocessError, ValueError, OSError, RuntimeError) as e:
+                        dead += 1
+                        if s and s.screen and not s.intruded:
+                            try:
+                                s.shot(out / "screens" / f"{tool['id']}-{t['id']}-{rep}-failed.png")
+                            except ToolFailed:
+                                pass
+                        emit(tool, t, rep, error=str(e)[:400] or repr(e))
+                        if a.debug:
+                            traceback.print_exc()
+                        close()
+                    break
+                except Disturbed as e:
+                    print(f"  {tool['id']:16} {t['id']:3} again: another window ({e}) covered the tool", flush=True)
+                    dead = 0
                     close()
-                    s = Session(tool, a.engine, mode)
-                    if t["fresh"] == "launch" or not s.home.exists():
-                        s.reset_profile()
-                elif t["fresh"] == "open" or s is None or not s.alive():
-                    fresh_open()
-                served(a.engine, reset=True)
-                data = t["fn"](s)
-                data.update(check_rows(a.engine, data, served(a.engine)))
-                png = out / "screens" / f"{tool['id']}-{t['id']}-{rep}.png"
-                if rep == 1 or "tier" in data:
-                    s.shot(png)
-                if "tier" in data and t["id"] != "M2" and not data.get("invalid"):
-                    why = ocr.problem(png)
-                    if why:
-                        data["invalid"] = why
-                if rep > 1 and not data.get("invalid"):
-                    png.unlink(missing_ok=True)
-                emit(tool, t, rep, **data)
-                dead = 0
-                if data.get("invalid") or data.get("timed_out"):
-                    close()  # never hand a stuck or broken session to the next test
-            except (ToolFailed, subprocess.SubprocessError, ValueError, OSError, RuntimeError) as e:
-                dead += 1
-                if s and s.screen:
-                    s.shot(out / "screens" / f"{tool['id']}-{t['id']}-{rep}-failed.png")
-                emit(tool, t, rep, error=str(e)[:400] or repr(e))
-                if a.debug:
-                    traceback.print_exc()
-                close()
+                    time.sleep(10)
+            else:
+                plain(tool, t, rep, error="another window kept covering the tool")
             if t["fresh"] in ("launch", "relaunch"):
                 close()
     finally:
@@ -341,9 +360,13 @@ def cmd_pose(a):
         s.settle(1.5, 60)
         s.input.arrange([p.pid for p in s.tree.procs()])
         s.settle(1, 20)
-        if not a.raw:
-            s.steps(s.r.get("open", []))
-            s.settle(1, 30)
+        for step in [] if a.raw else s.r.get("open", []):
+            try:
+                s.steps([step])
+            except Exception as e:  # stay open, so the screen shows what went wrong
+                print(f"step {step!r} failed: {e!r}"[:400], flush=True)
+                break
+        s.settle(1, 30)
         print("ready", flush=True)
         STATE.mkdir(parents=True, exist_ok=True)
         box = STATE / "do.txt"
