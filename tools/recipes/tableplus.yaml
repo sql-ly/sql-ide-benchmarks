@@ -1,2 +1,16 @@
-launch: ["{{app}}/opt/tableplus/tableplus"]
+launch: ["{{app}}/opt/tableplus/tableplus", "postgresql://{{user}}:{{password}}@{{host}}:{{port}}/{{database}}"]
+engines:
+  postgres: {}
+# The first query shows a one-time hint about saved queries. Esc closes it.
+open: ["click 356 31", "settle 1.5", "click 900 230", "paste SELECT 1;", "wait 0.5", "key ctrl+enter", "settle 1.5", "key esc", "click 900 230"]
+focus_editor: ["ifwindow Process List | click 1356 204 | wait 0.5", "click 900 230"]
+after_paste: ["key esc"]
+run: ["key ctrl+enter"]
+# Cancel does not stop the query. It opens the server's process list, where the query has to be picked and killed.
+cancel: ["click 1542 315", "window Process List", "wait 0.5", "click 800 252", "wait 0.2", "click 1252 857"]
+focus_results: ["click 900 455"]
+last_row: ["key ctrl+end"]
+copy_all: ["key ctrl+a", "key ctrl+c"]
+full: {same_as_default: true}
+# Not verified: R6 has not passed through the benchmark with these cancel steps yet.
 platforms: {linux: {}}

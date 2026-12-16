@@ -189,6 +189,10 @@ def run_tool(tool, tests, mode, rep, a, emit, out):
         for t in tests:
             if t["engines"] and a.engine not in t["engines"]:
                 continue
+            why = (first.r.get("unavailable") or {}).get(t["id"])
+            if why:
+                emit(tool, t, rep, skipped=why)
+                continue
             missing = [n for n in t["needs"] if n not in first.r]
             if missing:
                 emit(tool, t, rep, skipped=f"no recipe for: {', '.join(missing)}")
@@ -224,6 +228,8 @@ def run_tool(tool, tests, mode, rep, a, emit, out):
                     png.unlink(missing_ok=True)
                 emit(tool, t, rep, **data)
                 dead = 0
+                if data.get("invalid") or data.get("timed_out"):
+                    close()  # never hand a stuck or broken session to the next test
             except (ToolFailed, subprocess.SubprocessError, ValueError, OSError, RuntimeError) as e:
                 dead += 1
                 if s and s.screen:
@@ -241,15 +247,26 @@ def run_tool(tool, tests, mode, rep, a, emit, out):
 _pg = None
 
 
-def served(engine, reset=False):
-    """Rows PostgreSQL itself says it returned for the test tables. None on engines without such a counter."""
+def pg():
     global _pg
-    if engine != "postgres":
-        return None
     import pg8000.native
     if _pg is None:
         host, port = config.upstream("postgres")
         _pg = pg8000.native.Connection(config.USER, host=host, port=port, password=config.PASSWORD, database=config.DATABASE)
+    return _pg
+
+
+def sleeping():
+    """Whether the cancel test's query still runs on the server. Looks only at connections from this machine."""
+    return bool(pg().run("SELECT count(*) FROM pg_stat_activity WHERE state = 'active' AND query ~* 'pg_sleep' "
+                         "AND pid <> pg_backend_pid() AND client_addr IS NOT DISTINCT FROM inet_client_addr()")[0][0])
+
+
+def served(engine, reset=False):
+    """Rows PostgreSQL itself says it returned for the test tables. None on engines without such a counter."""
+    if engine != "postgres":
+        return None
+    pg()
     if reset:
         _pg.run("SELECT pg_stat_statements_reset()")
         return None

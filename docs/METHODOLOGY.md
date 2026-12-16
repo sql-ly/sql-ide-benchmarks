@@ -3,7 +3,7 @@
 ## How a number is made
 
 1. The tool starts with an empty profile, in a window of exactly 1920x1080.
-2. It connects to the database through a small TCP proxy that records when bytes pass and how many.
+2. It connects to the database through a small TCP proxy that records when bytes pass and how many, per connection, so a dashboard that polls the server on another connection does not count as part of the query.
 3. The benchmark sends real mouse and keyboard input: XTEST on Linux, SendInput on Windows, CGEvent on macOS.
 4. A separate thread captures the screen as fast as the platform allows and records which 40x40 pixel tiles changed, and when.
 5. Another thread samples CPU time and memory of the whole process tree four times a second.
@@ -16,8 +16,8 @@ The clock starts just before the key press. Shortcuts are held for 40 ms, as a p
 | --- | --- |
 | First paint | First changed pixels after the action. This may only be a spinner. |
 | First rows | First change covering at least 1% of the window after the server's first byte. This is an approximation of "rows are visible". |
-| Final result | The later of the last such change and the last byte from the server, once pixels, packets and CPU have all gone quiet. |
-| Busy until | When the process tree last used clearly more CPU than it does at rest, to the nearest quarter second. Read it next to the final result: if it is much later, the visible part was finished but the tool was not, for example a web page still loading rows further down. If a tool is still busy 90 seconds after the screen stops changing we stop waiting, and `still_busy` is set in the raw data. |
+| Final result | The later of the last such change and the last byte from the server, up to the first moment pixels, packets and CPU have all stood still. We watch three seconds more: if the tool uses over half a CPU-second in that time it was not finished, and the wait goes on. A notification that fades away does not count. |
+| Busy until | When the process tree last used clearly more CPU than it does at rest, to the nearest quarter second. Read it next to the final result: if it is much later, the visible part was finished but the tool was not, for example a web page still loading rows further down. For web tools the browser must also say the page is complete. If a tool is still busy 180 seconds after the screen stops changing we stop waiting, and `still_busy` is set in the raw data. |
 | Quiet | The same, but counting any changed pixel. It is in the raw data and not in the report, because a fading scrollbar is not a result arriving. |
 | Frame times | Time between distinct screen updates while scrolling steadily. The lag after release is how long the view keeps moving once input stops. |
 | Key latency | Key press to changed pixels, one key at a time. |
@@ -33,6 +33,8 @@ The report gives the median of the valid runs with the minimum and maximum besid
 - **A partial result does not count.** An F test is thrown out when the server sent fewer rows than the table holds. On PostgreSQL the server's own counter decides; on other engines the size of the traffic does, which is weaker.
 - **The rows must be on screen.** A tool can receive every row and then show an out-of-memory error. The screenshot is read with OCR, and the run is thrown out if it shows such an error or no rows.
 - **The view must move.** A scroll or jump that changes nothing fails instead of scoring zero.
+- **A claim is checked.** Typed and pasted text must be readable on screen. A cancelled query must be gone from the server, or the tool must have dropped the connection; a message saying "cancelled" is not enough.
+- **Fetched is not kept.** Some tools download every row and then show the first few thousand. "Rows fetched" counts what the server sent, and the notes in TOOLS.md say what is shown.
 - **No tuning.** Recipes set what is needed to connect and dismiss first-run dialogs. No heap sizes, no disabled highlighting, no closed panels, for any tool.
 - **Missing is not slow.** If a tool has no key for something, the report says n/a.
 - **Failures are shown.** Crashes, time-outs and thrown-out runs stay in `raw.jsonl` and are listed under the table.

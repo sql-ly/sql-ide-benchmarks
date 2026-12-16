@@ -1,2 +1,41 @@
+seed:
+  - path: .tablio/connections.json
+    text: |
+      [{"color": "#89b4fa", "database": "{{database}}", "db_type": "postgres", "group": null, "host": "{{host}}", "port": {{port}},
+        "id": "11111111-1111-4111-8111-111111111111", "name": "Bench", "user": "{{user}}", "password": "{{password}}",
+        "password_in_keychain": false, "ssh_auth_method": "password", "ssh_enabled": false, "ssh_host": "", "ssh_key_path": "",
+        "ssh_password": "", "ssh_password_in_keychain": false, "ssh_port": 22, "ssh_prompt_passphrase": false, "ssh_user": "",
+        "ssl": false, "trust_server_cert": false}]
+engines:
+  postgres: {}
 launch: ["{{app}}/usr/bin/tablio"]
+# Connecting opens a live activity dashboard that polls the server for as long as its tab exists, so that tab is closed.
+open:
+  - "dclick 100 164"
+  - "wait 3"
+  - "click 497 65"
+  - "wait 0.5"
+  - "rclick 128 204"
+  - "wait 1"
+  - "click 190 230"
+  - "settle 1.5"
+focus_editor: ["click 1000 250"]
+# The Linux build's editor ignores Ctrl+V for text copied in another program, but accepts text copied inside Tablio. The query is
+# therefore pasted into the object filter, cut, and pasted again. Script tests (E2 to E7) cannot use this: the filter is one line.
+after_paste:
+  - "click 130 117"
+  - "key ctrl+v"
+  - "wait 0.3"
+  - "key ctrl+a"
+  - "key ctrl+x"
+  - "wait 0.5"
+  - "click 1000 250"
+  - "key ctrl+v"
+  - "wait 0.3"
+  - "key esc"
+run: ["key ctrl+enter"]
+cancel: ["click 460 110"]
+focus_results: ["click 1000 800"]
+copy_all: ["key ctrl+a", "key ctrl+c"]
+full: {unsupported: "keeps at most 50,000 rows of a result and has no setting for it"}
 platforms: {linux: {}}

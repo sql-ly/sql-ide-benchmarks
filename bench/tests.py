@@ -135,6 +135,10 @@ def cancel(s):
     out = s.measure(lambda: s.steps(s.r["cancel"]), wire=True, timeout=70, closing=True)
     if out["final_ms"] and out["final_ms"] > 50_000:
         raise ToolFailed("cancel did nothing; the query ran to its natural end")
+    from .cli import sleeping
+    out["server_still_running"] = sleeping()
+    if out["server_still_running"] and not out.get("dropped_connection"):
+        raise ToolFailed("the query was still running on the server after the cancel")
     return out
 
 
@@ -160,7 +164,7 @@ def _scroll(s, press, presses=60, gap=0.04):
     while now() < end:
         s.settle(quiet=0.7, timeout=30)
         s.check()
-        if s.sampler.busy() < floor:
+        if s.sampler.calm(floor):
             break
     ev = drop_blinks(s.screen.since(t0, mask))
     s.check()
@@ -233,6 +237,9 @@ def _typing(s, n=40):
         time.sleep(0.12)
     if len(lat) < n * 0.8:
         raise ToolFailed(f"only {len(lat)} of {n} keystrokes changed the screen; the editor probably lost focus")
+    s.settle(quiet=0.5, timeout=20)
+    if not s.shows("[cdef]{3,4}gh"):  # a spinner or a blinking button also changes pixels
+        raise ToolFailed("the typed text is not on screen")
     g = np.diff(s.screen.grabs[-200:]) / 1e6
     return {"key_p50_ms": pct(lat, 50), "key_p95_ms": pct(lat, 95), "key_max_ms": pct(lat, 100),
             "capture_ms": round(float(np.median(g)), 1)}
@@ -243,7 +250,10 @@ def _load_script(s, size):
     s.steps(s.r.get("clear_editor", ["key mod+a", "key delete"]))
     s.input.set_clipboard(big_script(size))
     time.sleep(0.3)
-    return s.measure(lambda: s.input.key(s.r.get("paste", "mod+v")), timeout=180, quiet=1.5)
+    out = s.measure(lambda: s.input.key(s.r.get("paste", "mod+v")), timeout=180, quiet=1.5)
+    if out.get("no_visible_change") or not s.shows("report|customer_name|rows_100k|created_at|quantity"):
+        raise ToolFailed("the pasted script is not on screen")
+    return out
 
 
 @test("E1", "Typing latency in an empty editor", "Editor", headline="key_p95_ms")

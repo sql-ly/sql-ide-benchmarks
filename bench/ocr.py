@@ -22,6 +22,11 @@ def read(png):
     return r.stdout
 
 
+def shows(png, pattern):
+    """True when the text is on screen, or when there is no OCR to say otherwise."""
+    return not available() or re.search(pattern, read(png), re.I) is not None
+
+
 def problem(png):
     """Why this screen does not show the rows it should, or None."""
     if not available():

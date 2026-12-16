@@ -1,2 +1,25 @@
+# A paid tool with a 7 day trial. It records the first launch in ~/.tablething, and that file has to survive the profile reset: deleting it would restart the trial before every test. After 7 days the tool needs a licence.
+keep: [.tablething]
+engines:
+  postgres: {}
 launch: ["{{app}}/usr/bin/tablething-app"]
-platforms: {linux: {}}
+open:
+  - "click 820 244"
+  - "settle 1"
+  - "click 950 201"
+  - "paste Bench"
+  - "click 950 360"
+  - "paste postgresql://{{user}}:{{password}}@{{host}}:{{port}}/{{database}}"
+  - "wait 0.5"
+  - "click 1152 537"
+  - "wait 2"
+  - "settle 1.5"
+# The editor is still catching up after long scrolling, and loses shortcuts sent meanwhile.
+focus_editor: ["click 800 350", "settle 1.5"]
+after_paste: ["key esc"]
+run: ["key ctrl+enter"]
+# Cancel only frees the window: the server runs the query to its end, so R6 fails.
+cancel: ["click 1443 565"]
+focus_results: ["click 800 850"]
+full: {unsupported: "shows results in pages of 100 rows and has no setting for it"}
+platforms: {linux: {verified: "0.16.4 on 2026-12-15"}}

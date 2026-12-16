@@ -41,4 +41,5 @@ full:
   seed:
     - path: .config/Antares/settings.json
       text: '{"query_results_limit": 0}'
+# No setting turns the update check off. The unpacked Linux build never checks; the Windows one will.
 platforms: {linux: {verified: "1.0.0 on 2026-12-15"}}

@@ -11,6 +11,9 @@ engines:
   mariadb: {driver: mariaDB, extra: ""}
   mssql: {driver: microsoft, extra: "|prop.encrypt=false|prop.trustServerCertificate=true"}
   clickhouse: {driver: com_clickhouse, extra: ""}
+seed:
+  - path: workspace/.metadata/.plugins/org.eclipse.core.runtime/.settings/org.jkiss.dbeaver.core.prefs
+    text: "eclipse.preferences.version=1\nui.auto.update.check=false\n"
 keep: [.local/share/DBeaverData/drivers]
 open:
   - "ifwindow Product Configuration | click 640 471 | wait 0.5 | click 640 471 | wait 0.5 | click 640 471 | wait 0.5 | click 640 471 | wait 0.5 | click 640 471 | wait 0.5 | click 258 341 | click 258 235 | click 741 471"
@@ -22,13 +25,15 @@ open:
 focus_editor: ["click 900 300"]
 after_paste: ["key esc"]
 run: ["key mod+enter"]
+# The Cancel button on the progress panel over the results. Its place is right when an earlier result is showing, as it is in R6.
+cancel: ["click 840 825"]
 focus_results: ["click 800 800"]
 last_row: ["key mod+end"]
 copy_all: ["key mod+a", "key mod+c"]
 full:
   seed:
     - path: workspace/.metadata/.plugins/org.eclipse.core.runtime/.settings/org.jkiss.dbeaver.core.prefs
-      text: "eclipse.preferences.version=1\nresultset.maxrows=0\n"
+      text: "eclipse.preferences.version=1\nresultset.maxrows=0\nui.auto.update.check=false\n"
     - path: workspace/.metadata/.plugins/org.eclipse.core.runtime/.settings/org.jkiss.dbeaver.model.prefs
       text: "eclipse.preferences.version=1\nresultset.maxrows=0\n"
     - path: workspace/.metadata/.plugins/org.eclipse.core.runtime/.settings/org.jkiss.dbeaver.ui.editors.data.prefs

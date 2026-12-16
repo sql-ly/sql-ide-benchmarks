@@ -20,6 +20,20 @@ focus_editor:
   - *loaded
   - *loaded
   - *loaded
+  - *loaded
+  - *loaded
+  - *loaded
+  - *loaded
+  - *loaded
+  - *loaded
+  - *loaded
+  - *loaded
+  - *loaded
+  - *loaded
+  - *loaded
+  - *loaded
+  - *loaded
+  - *loaded
   - >-
     js { const e = document.querySelector("pre.sqlarea, .jush-sql[contenteditable], textarea[name=query]"); e.scrollIntoView({block: "center"}); e.focus(); }
 after_paste: ["key esc"]
@@ -29,10 +43,25 @@ focus_results:
   - *loaded
   - *loaded
   - *loaded
+  - *loaded
+  - *loaded
+  - *loaded
+  - *loaded
+  - *loaded
+  - *loaded
+  - *loaded
+  - *loaded
+  - *loaded
+  - *loaded
+  - *loaded
+  - *loaded
+  - *loaded
+  - *loaded
+  - *loaded
   - click 1650 600
 last_row: ["key ctrl+end"]
 copy_all: ["key ctrl+a", "key ctrl+c"]
 # "Limit rows" under the editor is empty by default, so every row is written into the page.
 full: {same_as_default: true}
-# Not verified: with 100,000 rows the visible part is painted in seconds, but the browser had still not finished the page after 80 seconds and held 7.5 GB, so final_ms of Q3 to Q5 and F3 to F5 is far too low and G1 and G2 fail.
+# Not verified: with 100,000 rows the first screen is painted in about 6 seconds, but the browser finishes the page only after about 97 seconds. final_ms shows the first, and busy_ms can stop early, with still_busy false, when CPU use dips for a second. G2 fails because the browser stops answering, possibly because of the 8 GB container limit.
 platforms: {linux: {}}

@@ -1,2 +1,53 @@
+# PostgreSQL support is a driver plugin the tool downloads on first use. It is fetched once from the tool's own registry and kept.
+vars:
+  plugins: .local/share/tabularis/plugins/drivers
+seed:
+  - path: .config/tabularis/config.json
+    text: '{"showWelcome": false, "activeExternalDrivers": ["postgresql"]}'
+  - path: .config/tabularis/connections.json
+    text: |
+      {"groups": [], "connections": [{"id": "11111111-1111-4111-8111-111111111111", "name": "Bench", "params": {"driver": "postgresql",
+       "host": "{{host}}", "port": {{port}}, "username": "{{user}}", "password": "{{password}}", "database": "{{database}}",
+       "connection_uri_in_keychain": false, "save_in_keychain": false, "ssh_enabled": false, "k8s_enabled": false, "ssm_enabled": false}}]}
+seed_command:
+  - "{{python}}"
+  - -c
+  - |
+    import io, os, sqlite3, urllib.request, zipfile
+    d = "{{home}}/{{plugins}}/postgresql"
+    if not os.path.exists(d + "/postgresql-plugin"):
+        u = "https://registry.tabularis.dev/api/plugins/postgresql/releases/1.0.0-rc.17?os=linux&arch=x64&redirect=1"
+        zipfile.ZipFile(io.BytesIO(urllib.request.urlopen(u, timeout=60).read())).extractall(d)
+        os.chmod(d + "/postgresql-plugin", 0o755)
+    # A permanently animated community callout covers the corner of the window until it is dismissed.
+    c = sqlite3.connect("{{home}}/.config/tabularis/tabularis.db")
+    c.execute("CREATE TABLE ui_state (key TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL, updated_at INTEGER NOT NULL)")
+    c.execute("INSERT INTO ui_state VALUES ('tabularis:discord-callout-v2-dismissed', 'true', 1797395609146)")
+    c.commit()
+keep: [.local/share/tabularis/plugins/drivers]
+engines:
+  postgres: {}
 launch: ["{{app}}/usr/bin/tabularis"]
-platforms: {linux: {}}
+open: ["dclick 300 230", "wait 3", "settle 1", "click 1000 200"]
+focus_editor: ["click 1000 200"]
+after_paste: ["key esc"]
+run: ["key ctrl+enter"]
+cancel: ["click 355 57"]
+focus_results: ["click 1000 700"]
+last_row: ["key ctrl+end"]
+copy_all: ["key ctrl+a", "key ctrl+c"]
+full:  # "All" in the page size menu under the first result; it then holds for every later query in the tab.
+  open:
+    - "dclick 300 230"
+    - "wait 3"
+    - "settle 1"
+    - "click 1000 200"
+    - "paste SELECT * FROM rows_5k;"
+    - "key esc"
+    - "key ctrl+enter"
+    - "settle 2"
+    - "click 1680 423"
+    - "wait 1"
+    - "click 1524 601"
+    - "settle 2"
+platforms: {linux: {verified: "0.36.0 on 2026-12-15"}}

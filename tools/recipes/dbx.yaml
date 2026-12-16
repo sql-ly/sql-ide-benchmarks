@@ -1,2 +1,39 @@
+engines:
+  postgres: {}
 launch: ["{{app}}/usr/bin/dbx"]
-platforms: {linux: {}}
+open:
+  - "click 78 20"
+  - "wait 1.5"
+  - "dclick 910 340"
+  - "wait 1.5"
+  - "click 990 272"
+  - "paste postgresql://{{user}}:{{password}}@{{host}}:{{port}}/{{database}}"
+  - "wait 0.5"
+  - "click 1239 272"
+  - "wait 1"
+  - "click 1210 907"
+  - "wait 2"
+  - "settle 1.5"
+  - "click 190 20"
+  - "settle 1.5"
+focus_editor: ["click 1000 250"]
+after_paste: ["key esc"]
+run: ["key ctrl+enter"]
+cancel: ["click 284 94"]
+focus_results: ["click 1080 950"]
+last_row: ["key ctrl+end"]
+copy_all: ["key ctrl+a", "key ctrl+c"]
+# The largest page DBX accepts is 1,000,000 rows, so bigger results stay incomplete.
+full:
+  seed_command:
+    - "{{python}}"
+    - -c
+    - |
+      import json, os, sqlite3
+      d = "{{home}}/.local/share/com.dbx.app"
+      os.makedirs(d, exist_ok=True)
+      c = sqlite3.connect(d + "/dbx.db")
+      c.execute("CREATE TABLE app_state (key TEXT PRIMARY KEY, value_json TEXT NOT NULL)")
+      c.execute("INSERT INTO app_state VALUES ('editor_settings', ?)", [json.dumps({"pageSize": 1000000, "queryResultMaxRowsEnabled": False})])
+      c.commit()
+platforms: {linux: {verified: "0.6.81-beta.20261214.1 on 2026-12-15"}}

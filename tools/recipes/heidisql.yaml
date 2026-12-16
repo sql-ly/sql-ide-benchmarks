@@ -1,2 +1,16 @@
-launch: ["{{app}}/heidisql", "-n", "8", "-h", "{{host}}", "-P", "{{port}}", "-u", "{{user}}", "-p", "{{password}}", "-db", "{{database}}"]
-platforms: {linux: {}}
+launch: ["{{app}}/heidisql", "-n", "8", "-h", "{{host}}", "-P", "{{port}}", "-u", "{{user}}", "-p", "{{password}}", "--databases={{database}}"]
+engines:
+  postgres: {}
+open: ["click 447 60", "settle 1", "click 900 120"]
+# Esc closes the message box a failed query leaves open.
+focus_editor: ["key esc", "wait 0.3", "click 900 120"]
+after_paste: ["key esc"]
+# The Run button. The F9 shortcut ignores an instantaneous key tap.
+run: ["click 450 33"]
+cancel: ["click 752 33"]
+focus_results: ["click 1000 600"]
+last_row: ["key ctrl+end"]
+# Edit > Copy all lines from listing. Ctrl+C in the grid copies one cell only.
+copy_all: ["click 55 11", "click 200 160"]
+full: {same_as_default: true}
+platforms: {linux: {verified: "12.23 on 2026-12-15"}}

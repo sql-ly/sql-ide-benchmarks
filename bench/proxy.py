@@ -22,15 +22,27 @@ class Stats:
         with self.lock:
             self.d = {"c2s_first": None, "c2s_last": None, "s2c_first": None, "s2c_last": None, "c2s_bytes": 0,
                       "s2c_bytes": 0, "connections": 0, "closed": None}
-            self.since = now()
+            self.since, self.conns = now(), {}
 
-    def add(self, way, n, t):
+    def add(self, way, n, t, conn=None):
         with self.lock:
-            d = self.d
-            if d[way + "_first"] is None:
-                d[way + "_first"] = t
-            d[way + "_last"] = t
-            d[way + "_bytes"] += n
+            blank = {"c2s_first": None, "c2s_last": None, "s2c_first": None, "s2c_last": None, "c2s_bytes": 0, "s2c_bytes": 0}
+            for d in (self.d, self.conns.setdefault(conn, blank)):
+                if d[way + "_first"] is None:
+                    d[way + "_first"] = t
+                d[way + "_last"] = t
+                d[way + "_bytes"] += n
+
+    def report(self):
+        """The totals, plus `own`: the one connection that carried the query. Dashboards and pollers use others.
+
+        That is the connection that brought a result of any size; when none did, the first one the tool spoke on and got an answer."""
+        with self.lock:
+            answered = [c for c in self.conns.values() if c["s2c_first"] and c["c2s_first"]]
+            big = max(answered, key=lambda c: c["s2c_bytes"], default=None)
+            if big and big["s2c_bytes"] < 50_000:
+                big = min(answered, key=lambda c: c["c2s_first"])
+            return {**self.d, "own": big}
 
 
     def close(self, opened, t):
@@ -45,7 +57,7 @@ def pump(src, dst, way, stats, opened):
     view = memoryview(buf)
     try:
         while n := src.recv_into(buf):
-            stats.add(way, n, now())
+            stats.add(way, n, now(), opened)
             dst.sendall(view[:n])
     except OSError:
         pass
@@ -96,8 +108,7 @@ def control(c, stats):
         for line in f:
             if line.strip() == "reset":
                 stats.reset()
-            with stats.lock:
-                f.write(json.dumps(stats.d) + "\n")
+            f.write(json.dumps(stats.report()) + "\n")
             f.flush()
 
 

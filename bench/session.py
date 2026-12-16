@@ -341,7 +341,11 @@ class Session:
         mask = np.zeros_like(np.empty((HEIGHT // 40, WIDTH // 40), bool))
         for _, c in self.screen.since(t):
             mask |= c
-        return mask if mask.sum() <= TILES * 0.02 else np.zeros_like(mask)
+        mask = mask if mask.sum() <= TILES * 0.02 else np.zeros_like(mask)
+        for area in self.r.get("ignore", []):  # X Y WIDTH HEIGHT of a notification that comes and goes by itself
+            x, y, w, h = map(int, area.split())
+            mask[y // 40:-(-(y + h) // 40), x // 40:-(-(x + w) // 40)] = True
+        return mask
 
     def measure(self, action, wire=False, timeout=180, quiet=1.5, t0=None, mask=True, closing=False):
         """Runs `action`, then waits until pixels, packets and CPU have all gone quiet.
@@ -355,13 +359,26 @@ class Session:
         self.wire.reset()
         t0 = t0 or now()
         action()
-        timed_out, idle_at, gave_up = True, None, False
+        timed_out, idle_at, gave_up, still = True, None, False, None
         while now() - t0 < timeout * 1e9:
             time.sleep(0.05)
             self.check()
+            if still:
+                # Everything stood still. Watch a little longer: a page that was only catching its breath goes back to work, while a
+                # "query finished" message that fades after three seconds costs next to nothing and is not the result arriving.
+                at, cpu, *seen = still
+                if self.sampler.samples[-1][1] - cpu > 0.5:
+                    still = None
+                elif now() - at > 3e9:
+                    ev, st, closed = seen
+                    timed_out = False
+                    break
+                continue
             st = self.wire.stats()
             ev = drop_blinks(self.screen.since(t0, mask))
             closed = st["closed"] if closing else None
+            if not closing and st["own"]:
+                st = {**st, **{k: v for k, v in st["own"].items() if not k.endswith("_bytes")}}
             if wire and st["s2c_first"] is None and closed is None:
                 continue
             last = max(ev[-1][0] if ev else t0, st["s2c_last"] or t0, st["c2s_last"] or t0, closed or t0)
@@ -371,10 +388,12 @@ class Session:
                 continue
             # Quiet on screen but still computing: a page may still be loading below the visible part. Wait for it, but not forever.
             idle_at = idle_at or now()
-            gave_up = now() - idle_at > 90e9
-            if self.sampler.busy() < floor or gave_up:
+            gave_up = now() - idle_at > 180e9
+            if gave_up:
                 timed_out = False
                 break
+            if self.sampler.busy() < floor and self.loaded():
+                still = now(), self.sampler.samples[-1][1], ev, st, closed
         ms = lambda t: None if t is None else round((t - t0) / 1e6, 1)
         rows_at = None
         if st["s2c_first"]:
@@ -384,22 +403,49 @@ class Session:
         # is not the result arriving, so it only counts towards quiet_ms. Tiny results fall back to any paint.
         big = [t for t, c in ev if c.sum() >= TILES * 0.01]
         any_paint = ev[-1][0] if ev else None
+        # Only a query waits for the server. A background packet after a key press in the editor is not part of the answer.
+        wire_last = st["s2c_last"] if wire else None
         last_paint = big[-1] if big else any_paint
         out = {
             "first_paint_ms": ms(ev[0][0]) if ev else None,
             "first_rows_ms": ms(rows_at),
             "first_byte_ms": ms(st["s2c_first"]), "last_byte_ms": ms(st["s2c_last"]),
-            "final_ms": None if timed_out else ms(max(last_paint or t0, st["s2c_last"] or t0, closed or t0)),
-            "quiet_ms": None if timed_out else ms(max(any_paint or t0, st["s2c_last"] or t0, closed or t0)),
+            "final_ms": None if timed_out else ms(max(last_paint or t0, wire_last or t0, closed or t0)),
+            "quiet_ms": None if timed_out else ms(max(any_paint or t0, wire_last or t0, closed or t0)),
             # The screen can be finished while the tool is not. busy_ms is when its CPU use last stood above its own idle level.
-            "busy_ms": ms(self.sampler.last_busy(t0, now(), floor)), "still_busy": gave_up,
+            "busy_ms": ms(self.sampler.last_busy(t0, still[0] if still else now(), floor)), "still_busy": gave_up,
             "timed_out": timed_out, "wire_mb": round(st["s2c_bytes"] / 1e6, 3),
             "capture_ms": round(float(np.median(g)), 1) if len(g) else None,
             **self.sampler.window(t0, now()),
         }
         if not ev and not timed_out:
             out["no_visible_change"] = True
+        if closed:
+            out["dropped_connection"] = True
         return out
+
+    def loaded(self):
+        """For web tools, whether the browser has finished the page. Asked only once screen, packets and CPU are quiet."""
+        if self.tool["kind"] != "web":
+            return True
+        import websocket
+        try:
+            tabs = json.load(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json", timeout=2))
+            page = next(t for t in tabs if t["type"] == "page" and not t["url"].startswith("devtools"))
+            ws = websocket.create_connection(page["webSocketDebuggerUrl"], timeout=2, origin=f"http://127.0.0.1:{CDP_PORT}")
+            try:
+                ws.send(json.dumps({"id": 1, "method": "Runtime.evaluate", "params": {"expression": "document.readyState"}}))
+                return json.loads(ws.recv())["result"]["result"]["value"] == "complete"
+            finally:
+                ws.close()
+        except (OSError, KeyError, StopIteration, websocket.WebSocketException):
+            return False  # too busy to answer is not finished
+
+    def shows(self, pattern):
+        from . import ocr
+        p = STATE / "check.png"
+        self.shot(p)
+        return ocr.shows(p, pattern)
 
     def shot(self, path):
         """Proof of what was on screen. Saved with the results so anyone can check a number."""

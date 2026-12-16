@@ -1,7 +1,7 @@
 launch: []
 server: ["{{app}}/whodb-*"]
 url: "http://127.0.0.1:8086/"
-env: {PORT: "8086"}
+env: {PORT: "8086", WHODB_DISABLE_UPDATE_CHECK: "true"}
 keep: [.cache/baml]
 seed:
   - path: browser/Default/Preferences

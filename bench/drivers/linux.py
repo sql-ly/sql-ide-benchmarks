@@ -31,9 +31,10 @@ class Input(BaseInput):
             raise SystemExit("no X display; run inside the runner container (scripts/run.sh) or under Xvfb")
 
     def _key(self, name, down):
+        name = name.upper() if re.fullmatch(r"[fF]\d+", name) else name
         sym = self.x.XStringToKeysym(ALIAS.get(name.lower(), name).encode())
         code = self.x.XKeysymToKeycode(self.d, sym)
-        if not code:
+        if not sym or not code:
             raise ValueError(f"unknown key {name!r}")
         self.xt.XTestFakeKeyEvent(self.d, code, int(down), 0)
 

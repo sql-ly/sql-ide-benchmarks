@@ -3,6 +3,8 @@ seed:
   - path: .dbgate/connections.jsonl
     text: |
       {"_id": "bench", "displayName": "bench", "engine": "{{driver}}", "server": "{{host}}", "port": "{{port}}", "user": "{{user}}", "password": "{{password}}", "passwordMode": "saveRaw", "defaultDatabase": "{{database}}", "singleDatabase": true}
+  - path: .dbgate/settings.json
+    text: '{"app.autoUpdateMode": "skip"}'
 engines:
   postgres: {driver: postgres@dbgate-plugin-postgres}
 open:

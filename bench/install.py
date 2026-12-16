@@ -40,6 +40,12 @@ def fill(text, arch):
     return re.sub(r"\{(\w+)\}", lambda m: names.get(m[1], m[0]), text)  # leaves regex braces alone
 
 
+def wrong_arch(name, arch):
+    """An Intel build offered to an ARM machine, or the reverse. macOS universal builds name neither or both."""
+    intel, arm = re.search(r"amd64|x86_64|x64", name, re.I), re.search(r"arm64|aarch64", name, re.I)
+    return bool(intel and not arm if arch == "arm64" else arm and not intel)
+
+
 def resolve(spec, arch):
     """Catalog entry -> {version, url, name}, or a package-manager reference {via, ref}."""
     if "github" in spec:
@@ -51,7 +57,7 @@ def resolve(spec, arch):
             if datetime.fromisoformat(r["published_at"].replace("Z", "+00:00")) > cutoff:
                 continue
             for a in r["assets"]:
-                if re.search(want, a["name"]):
+                if re.search(want, a["name"]) and not wrong_arch(a["name"], arch):
                     return {"version": r["tag_name"].lstrip("v"), "url": a["browser_download_url"], "name": a["name"]}
         raise LookupError(f"no release asset matches {want}")
     if "vendor_json" in spec:
@@ -114,6 +120,7 @@ def lock(ids=None, platforms=None):
                     data.setdefault(t["id"], {})[key] = e
                     print(f"{t['id']:18} {key:14} {e.get('version') or e['via']}", flush=True)
                 except Exception as ex:
+                    data.get(t["id"], {}).pop(key, None)  # an old pin that no longer follows from the catalog is worse than none
                     print(f"{t['id']:18} {key:14} NOT RESOLVED: {ex}", flush=True)
                 LOCK.write_text(json.dumps(data, indent=1, sort_keys=True) + "\n", newline="\n")
 

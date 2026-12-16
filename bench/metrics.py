@@ -126,6 +126,15 @@ class Sampler(threading.Thread):
         hot = [y[0] for x, y in zip(s, s[1:]) if 100 * (y[1] - x[1]) / max((y[0] - x[0]) / 1e9, 1e-9) > floor]
         return hot[-1] if hot else None
 
+    def calm(self, floor, secs=4):
+        """True when each of the last few seconds stayed under the floor. One dip is not the end of the work."""
+        now_ns = time.perf_counter_ns()
+        for k in range(secs):
+            s = [x for x in self.samples[-(secs + 2) * 8:] if now_ns - (k + 1) * 1e9 - 3e8 <= x[0] <= now_ns - k * 1e9]
+            if len(s) > 1 and 100 * (s[-1][1] - s[0][1]) / ((s[-1][0] - s[0][0]) / 1e9) >= floor:
+                return False
+        return True
+
     def busy(self, secs=1.0):
         """Average CPU percent of one core over the last `secs`."""
         s = self.samples[-(int(secs * 4) + 1):]

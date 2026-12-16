@@ -116,6 +116,30 @@ def test_busy_until_finds_work_after_the_last_paint():
     assert s.last_busy(5 * sec, 8 * sec, 15) is None
 
 
+def test_a_poller_on_another_connection_is_not_part_of_the_query():
+    s = proxy.Stats()
+    s.add("c2s", 50, 10, "query"), s.add("s2c", 900_000, 20, "query")
+    s.add("c2s", 90, 500, "dashboard"), s.add("s2c", 4_000, 510, "dashboard")
+    r = s.report()
+    assert r["own"]["s2c_last"] == 20 and r["s2c_last"] == 510 and r["s2c_bytes"] == 904_000
+    s.reset()
+    s.add("c2s", 50, 10, "query"), s.add("s2c", 70, 20, "query")
+    s.add("c2s", 90, 30, "dashboard"), s.add("s2c", 4_000, 40, "dashboard")
+    assert s.report()["own"]["s2c_last"] == 20
+
+
+def test_one_dip_in_cpu_use_is_not_the_end():
+    from bench.metrics import Sampler
+    s, t = Sampler(None), proxy.now()
+    cpu, s.samples = 0.0, []
+    for i in range(40):  # ten seconds, busy except for one second in the middle of the last four
+        cpu += 0 if 28 <= i < 33 else 0.25
+        s.samples.append((t - (39 - i) * 250_000_000, cpu, 0, 0))
+    assert not s.calm(15)
+    s.samples = [(a, 1.0, 0, 0) for a, *_ in s.samples]
+    assert s.calm(15)
+
+
 def rec(rep, **kw):
     return {"tool": "dbeaver", "version": "1", "engine": "postgres", "test": "F4", "rep": rep, **kw}
 
@@ -146,7 +170,8 @@ def test_catalog_is_consistent():
         if not t.get("skip"):
             for o in t["install"]:
                 assert any(k.startswith(o) for k in lock[t["id"]]), f"{t['id']} is not locked for {o}"
-        for e in lock.get(t["id"], {}).values():
+        for key, e in lock.get(t["id"], {}).items():
+            assert not install.wrong_arch(e.get("name", ""), key.split("-")[1]), f"{t['id']} {key} is locked to {e['name']}"
             assert "via" in e or re.fullmatch("[0-9a-f]{64}", e["sha256"])
 
 

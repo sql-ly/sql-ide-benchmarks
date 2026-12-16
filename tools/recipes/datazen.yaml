@@ -1,0 +1,74 @@
+engines:
+  postgres: {}
+# Skips the first-run wizard.
+seed:
+  - path: .local/share/com.tbeasy.datazen/settings.json
+    text: '{"onboarding": {"completed": true, "version": 1}}'
+# DataZen refuses to work when it cannot tell who is logged in. A desktop session always sets USER and the container does not; bench is the real account.
+env: {USER: bench, LOGNAME: bench}
+launch: ["{{app}}/usr/bin/datazen_desktop"]
+open:
+  - "click 1220 628"
+  - "settle 1"
+  - "click 1060 346"
+  - "paste Bench"
+  - "click 900 418"
+  - "key end"
+  - "key backspace"
+  - "key backspace"
+  - "key backspace"
+  - "key backspace"
+  - "key backspace"
+  - "key backspace"
+  - "key backspace"
+  - "key backspace"
+  - "key backspace"
+  - "paste {{host}}"
+  - "click 1220 418"
+  - "key end"
+  - "key backspace"
+  - "key backspace"
+  - "key backspace"
+  - "key backspace"
+  - "paste {{port}}"
+  - "click 1060 490"
+  - "key end"
+  - "key backspace"
+  - "key backspace"
+  - "key backspace"
+  - "key backspace"
+  - "key backspace"
+  - "key backspace"
+  - "key backspace"
+  - "key backspace"
+  - "paste {{database}}"
+  - "click 900 562"
+  - "key end"
+  - "key backspace"
+  - "key backspace"
+  - "key backspace"
+  - "key backspace"
+  - "key backspace"
+  - "key backspace"
+  - "key backspace"
+  - "key backspace"
+  - "paste {{user}}"
+  - "click 1220 562"
+  - "paste {{password}}"
+  - "wait 0.5"
+  - "click 1349 849"
+  - "wait 1"
+  - "settle 1.5"
+  - "dclick 180 168"
+  - "settle 1.5"
+  - "click 732 258"
+  - "settle 1.5"
+focus_editor: ["click 1100 450"]
+after_paste: ["key esc"]
+run: ["key ctrl+enter"]
+cancel: ["click 433 153"]
+focus_results: ["click 1000 840"]
+last_row: ["key end"]
+full: {same_as_default: true}
+# After a 1 MB paste typing or moving the cursor freezes the window for minutes (E3 to E5 cannot work). There is no way to copy a whole result.
+platforms: {linux: {verified: "0.3.0 on 2026-12-16"}}

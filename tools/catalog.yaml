@@ -155,7 +155,7 @@
   license: open source
   engines: [postgres, mysql, mariadb, mssql, clickhouse, redis, sqlite, duckdb]
   install:
-    linux: {github: addlayer-io/dbine, asset: 'amd64\.deb$'}
+    linux: {github: addlayer-io/dbine, asset: '{arch_go}\.deb$'}
     windows: {winget: AddLayer.DBine}
     macos: {github: addlayer-io/dbine, asset: '_{arch_mac}\.dmg$'}
 - id: dbx
@@ -165,7 +165,7 @@
   license: open source
   engines: [postgres, mysql, mariadb, mssql, clickhouse, redis, sqlite, duckdb]
   install:
-    linux: {github: t8y2/dbx, asset: '(amd64|x86_64|x64).*\.deb$'}
+    linux: {github: t8y2/dbx, asset: '^DBX_[\d.]+_{arch_go}\.deb$'}
     windows: {winget: t8y2.DBX}
     macos: {brew: dbx}
 - id: datazen
@@ -175,7 +175,7 @@
   license: open source
   engines: [postgres, mysql, sqlite, redis]
   install:
-    linux: {github: flyxl/datazen, asset: 'linux-x64\.deb$'}
+    linux: {github: flyxl/datazen, asset: 'linux-{arch}\.deb$'}
     windows: {github: flyxl/datazen, asset: 'windows-x64-portable\.zip$'}
     macos: {github: flyxl/datazen, asset: 'macos-{arch}\.dmg$'}
 - id: tabularis
@@ -185,7 +185,7 @@
   license: open source
   engines: [postgres, mysql, mariadb, sqlite]
   install:
-    linux: {github: TabularisDB/tabularis, asset: 'amd64\.deb$'}
+    linux: {github: TabularisDB/tabularis, asset: '{arch_go}\.deb$'}
     windows: {github: TabularisDB/tabularis, asset: 'x64-portable\.zip$'}
     macos: {github: TabularisDB/tabularis, asset: '_{arch_mac}\.dmg$'}
 - id: tablio
@@ -195,7 +195,7 @@
   license: open source
   engines: [postgres, mysql, mariadb, sqlite]
   install:
-    linux: {github: dasunNimantha/tablio, asset: 'amd64\.deb$'}
+    linux: {github: dasunNimantha/tablio, asset: '{arch_go}\.deb$'}
     windows: {github: dasunNimantha/tablio, asset: 'x64_en-US\.msi$'}
     macos: {github: dasunNimantha/tablio, asset: '_{arch_mac}\.dmg$'}
 - id: tablething
@@ -205,7 +205,7 @@
   license: source available
   engines: [postgres, mysql, mssql, sqlite, duckdb]
   install:
-    linux: {github: tablething/tablething, asset: 'amd64\.deb$'}
+    linux: {github: tablething/tablething, asset: '{arch_go}\.deb$'}
     windows: {github: tablething/tablething, asset: 'x64_en-US\.msi$'}
     macos: {github: tablething/tablething, asset: 'universal\.dmg$'}
 - id: tusk
@@ -215,7 +215,7 @@
   license: open source
   engines: [postgres]
   install:
-    linux: {github: alpcanaydin/tusk, asset: 'ubuntu-amd64\.deb$'}
+    linux: {github: alpcanaydin/tusk, asset: 'ubuntu-{arch_go}\.deb$'}
     windows: {github: alpcanaydin/tusk, asset: 'windows-{arch}\.zip$'}
     macos: {github: alpcanaydin/tusk, asset: 'arm64\.dmg$'}
 - id: rustable
@@ -225,7 +225,7 @@
   license: open source
   engines: [postgres, mysql, sqlite]
   install:
-    linux: {github: RustableApp/Rustable, asset: 'linux-x86_64\.tar\.gz$'}
+    linux: {github: RustableApp/Rustable, asset: 'linux-{arch_uname}\.tar\.gz$'}
     windows: {github: RustableApp/Rustable, asset: 'windows-x86_64\.zip$'}
     macos: {github: RustableApp/Rustable, asset: 'macos-arm64\.zip$'}
 - id: libredb
