@@ -43,13 +43,18 @@ platforms:
   linux: {verified: "0.7.0 on 2026-12-16"}
   windows:
     launch: ["{{app}}/lazysql.exe", -no-telemetry, -config, "{{home}}/lazysql.toml", "{{scheme}}://{{user}}:{{password}}@{{host}}:{{port}}/{{database}}{{extra}}"]
+    # On Windows it ignores pasted text and never opens $SQL_EDITOR, so the query is typed.
     seed:
       - path: lazysql.toml
         text: |
           [application]
           DisableUpdateCheck = true
-      - path: from-clipboard.cmd
-        text: |
-          @powershell -NoProfile -Command "[IO.File]::WriteAllText('%~1', (Get-Clipboard -Raw))"
     seed_command: []
-    env: {SQL_EDITOR: "{{home}}/from-clipboard.cmd"}
+    env: {SQL_EDITOR: null}
+    clear_editor: ["type gg", "type dd", "type i"]
+    paste: type
+    after_paste: ["key esc"]
+    unavailable:
+      E3: &typed "on Windows a script can only be typed into it"
+      E4: *typed
+      E5: *typed

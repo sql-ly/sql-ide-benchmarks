@@ -169,8 +169,10 @@ class Session:
 
     def _spawn(self, argv, log):
         fh = open(self.home / log, "ab")
-        p = subprocess.Popen([self._glob(self.sub(a)) for a in argv], env=self.env(), cwd=self.home, stdout=fh, stderr=fh,
-                             stdin=subprocess.DEVNULL,
+        streams = dict(stdout=fh, stderr=fh, stdin=subprocess.DEVNULL)
+        if argv[0] == "conhost.exe":  # it opens a window only when nothing redirects it
+            streams = dict(creationflags=subprocess.CREATE_NEW_CONSOLE)
+        p = subprocess.Popen([self._glob(self.sub(a)) for a in argv], env=self.env(), cwd=self.home, **streams,
                              start_new_session=OS != "windows")  # Apache signals its whole process group when it stops
         self.procs.append(p)
         return p
@@ -365,6 +367,8 @@ class Session:
             time.sleep(0.25)
 
     def paste(self, text):
+        if self.r.get("paste") == "type":  # a tool that cannot be given text in any other way; never timed
+            return self.input.type(text)
         self.input.set_clipboard(text)
         time.sleep(0.05)
         self.input.key(self.r.get("paste", "mod+v"))
