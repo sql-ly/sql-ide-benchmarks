@@ -99,7 +99,7 @@ def write(folder):
             if not got:
                 continue
             cols = columns(t["id"])
-            L += [f"### {t['id']}: {t['title']}", "", "| Tool | " + " | ".join(LABEL[c] for c in cols) + " | Runs |",
+            L += [f"### {t['id']}: {t['title']}", "", "| Tool | " + " | ".join(LABEL[c] + (" (ms)" if c.endswith("_ms") else "") for c in cols) + " | Runs |",
                   "| --- |" + " ---: |" * (len(cols) + 1)]
             notes = []
             for i, c in got:
@@ -107,6 +107,9 @@ def write(folder):
                 L.append(f"| {names[i]['name']} | " + " | ".join(cell(c, f) for f in cols) + f" | {n} |")
                 if c["note"]:
                     notes.append(f"- {names[i]['name']}: {c['note'].splitlines()[0][:220]}")
+            absent = [names[i]["name"] for i in used if (e, t["id"], i) not in s]
+            if absent:
+                notes.append(f"- No result, because the run ended before this test: {', '.join(absent)}")
             L += [""] + (notes + [""] if notes else [])
     (folder / "report.md").write_text("\n".join(L), encoding="utf8", newline="\n")
     print(f"report: {folder / 'report.md'}")

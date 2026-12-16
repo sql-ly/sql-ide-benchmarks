@@ -292,6 +292,8 @@ def check_rows(engine, data, rows):
         # The server's counter is exact, but another benchmark on the same server can reset it, so traffic can overrule it.
         wire = short_on_wire(data, data["tier"])
         short = wire if rows is None else rows < n and wire is not False
+        if rows is not None and rows < n and not short:
+            del out["rows_served"]  # somebody reset the counter, so its number means nothing
         if short:
             out["invalid"] = f"fetched {rows:,} of {n:,} rows" if rows is not None else "wire traffic is too small for every row"
     return out

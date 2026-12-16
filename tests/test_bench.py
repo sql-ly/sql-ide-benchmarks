@@ -152,6 +152,7 @@ def test_a_reset_server_counter_does_not_reject_a_complete_fetch(tmp_path, monke
     monkeypatch.setattr(cli.config, "DATA", tmp_path)
     full = {"tier": "1m", "must_fetch": 1_000_000, "wire_mb": 1.1, "timed_out": False}
     assert "invalid" not in cli.check_rows("postgres", full, 0)
+    assert "rows_served" not in cli.check_rows("postgres", full, 0)
     assert "invalid" in cli.check_rows("postgres", {**full, "wire_mb": 0.1}, 100_000)
     assert "invalid" in cli.check_rows("mysql", {**full, "wire_mb": 0.1}, None)
 
@@ -166,6 +167,17 @@ def test_partial_failed_and_timed_out_runs_never_enter_a_median():
     c = report.summarize(rows)[("postgres", "F4", "dbeaver")]
     assert (c["n"], c["attempts"], c["final_ms"]) == (2, 5, (200.0, 100.0, 300.0))
     assert "200 of" in c["note"]
+
+
+def test_report_names_tools_that_never_ran_a_test(tmp_path):
+    import json
+    rows = [rec(1, final_ms=100.0), {**rec(1, final_ms=50.0), "tool": "sqlly", "test": "Q1"}]
+    (tmp_path / "raw.jsonl").write_text("\n".join(map(json.dumps, rows)))
+    (tmp_path / "environment.json").write_text(json.dumps(dict.fromkeys(
+        ("os_version", "cpu", "cores", "ram_gb", "display", "memory_metric"), "x") | {"caveats": []}))
+    report.write(tmp_path)
+    f4 = (tmp_path / "report.md").read_text().split("### F4")[1]
+    assert "final result (ms)" in f4 and "ended before this test: SQLly" in f4
 
 
 def test_short_fetch_is_flagged(monkeypatch):
