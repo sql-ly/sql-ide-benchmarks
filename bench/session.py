@@ -17,7 +17,7 @@ import psutil
 
 from . import proxy
 from .catalog import recipe
-from .config import DATA, DATABASE, ENGINES, HEIGHT, OS, PASSWORD, ROOT, STATE, TOOLS_DIR, WIDTH, proxy_port, upstream
+from .config import DATA, DATABASE, ENGINES, HEIGHT, LOCAL, OS, PASSWORD, ROOT, STATE, TOOLS_DIR, WIDTH, proxy_port, upstream
 from .drivers import Input
 from .metrics import Sampler, Tree
 from .observe import TILES, Screen, drop_blinks, now
@@ -64,7 +64,7 @@ class Session:
         self.procs = []
         self.intruded = None  # the class name of a window that does not belong to the tool and covered it
         self.still_frame = None  # the screen at the moment the last result stood still
-        app = TOOLS_DIR / tool["id"] / "app"
+        app = LOCAL[tool["id"]][0] if tool["id"] in LOCAL else TOOLS_DIR / tool["id"] / "app"
         files = engine in ("sqlite", "duckdb")
         self.vars = {
             "app": str(app), "home": str(self.home), "engine": engine, "host": "127.0.0.1",

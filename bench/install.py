@@ -166,6 +166,9 @@ def unpack(archive, dest):
 
 
 def record(tool_id):
+    from .config import LOCAL
+    if tool_id in LOCAL:
+        return {"version": LOCAL[tool_id][1], "local": str(LOCAL[tool_id][0])}
     p = TOOLS_DIR / tool_id / "installed.json"
     return json.loads(p.read_text()) if p.exists() else None
 

@@ -10,6 +10,10 @@ ARCH = "arm64" if platform.machine().lower() in ("arm64", "aarch64") else "x64"
 
 DATA = Path(os.environ.get("BENCH_DATA_DIR") or ROOT / "data").resolve()
 TOOLS_DIR = Path("/opt/tools") if IN_CONTAINER else ROOT / ".tools"
+# A tool built on this machine instead of the installed release: BENCH_LOCAL="sqlly=C:/path/to/folder|label for the version column".
+# Several are separated by ";". The folder takes the place of the tool's app folder in its recipe.
+LOCAL = {k: (Path(d), label or "local build") for k, d, label in
+         ((i.split("=", 1)[0], *(i.split("=", 1)[1].split("|", 1) + [""])[:2]) for i in os.environ.get("BENCH_LOCAL", "").split(";") if "=" in i)}
 STATE = Path("/tmp/bench-state") if IN_CONTAINER else ROOT / ".state"
 RESULTS = ROOT / "results"
 COMPOSE = ROOT / "docker" / "compose.yml"
