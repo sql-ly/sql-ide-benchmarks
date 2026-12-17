@@ -56,6 +56,7 @@ full:
 platforms:
   linux: {verified: "0.8.1 on 2026-12-16"}
   windows:
+    verified: "0.8.1 on 2026-12-16"
     launch: ["{{app}}/dbdelve-*/dbdelve.exe"]
     vars: {profiles: AppData/Roaming/dbdelve/profiles.toml}
     seed_command: ["{{python}}", -m, bench.wincred, put, "bench.dbdelve", bench, "{{password}}"]

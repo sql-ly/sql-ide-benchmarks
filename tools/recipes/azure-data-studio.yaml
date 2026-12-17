@@ -25,4 +25,4 @@ focus_results: ["click 600 800"]
 last_row: ["key ctrl+end"]
 copy_all: ["key ctrl+a", "key ctrl+c"]
 full: {same_as_default: true}
-platforms: {windows: {}}
+platforms: {windows: {verified: "1.51.1 on 2026-12-16"}}

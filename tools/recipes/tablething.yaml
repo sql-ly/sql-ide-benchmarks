@@ -28,4 +28,5 @@ unavailable:
 platforms:
   linux: {verified: "0.16.4 on 2026-12-15"}
   windows:
+    verified: "0.16.4 on 2026-12-16"
     launch: ["{{app}}/PFiles/Tablething/tablething-app.exe"]

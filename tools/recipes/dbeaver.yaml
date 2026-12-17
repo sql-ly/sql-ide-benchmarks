@@ -43,6 +43,7 @@ platforms:
     vars: {bin: "{{app}}/dbeaver/dbeaver"}
     verified: 26.3.0 on 2026-12-15
   windows:
+    verified: "26.3.0 on 2026-12-16"
     vars: {bin: "{{app}}/dbeaver/dbeaver.exe"}
     keep: [AppData/Roaming/DBeaverData/drivers]
     unavailable: {S1: "its very first start stops at a setup wizard, before the program itself is there"}

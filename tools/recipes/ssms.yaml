@@ -25,4 +25,4 @@ last_row: ["key ctrl+end"]
 copy_all: ["key ctrl+a", "key ctrl+c"]
 unavailable: {S1: "its very first start stops at a page that asks for a Microsoft or GitHub account, before the program itself is there"}
 full: {same_as_default: true}
-platforms: {windows: {}}
+platforms: {windows: {verified: "22.13.0 on 2026-12-16"}}

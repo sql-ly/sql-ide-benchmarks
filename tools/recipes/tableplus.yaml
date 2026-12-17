@@ -19,6 +19,7 @@ full: {same_as_default: true}
 platforms:
   linux: {verified: "27.5.0-406 on 2026-12-16"}
   windows:
+    verified: "27.5.0 on 2026-12-16"
     launch: ["{{programfiles}}/TablePlus/TablePlus.exe", "postgresql://{{user}}:{{password}}@{{host}}:{{port}}/{{database}}"]
     open: ["click 321 28", "settle 1.5", "click 900 230", "paste SELECT 1;", "wait 0.5", "key ctrl+enter", "settle 1.5", "key esc", "click 900 230"]
     # Here the process list is a panel inside the window; Esc closes it.

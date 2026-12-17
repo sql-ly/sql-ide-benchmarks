@@ -45,6 +45,7 @@ unavailable:
 platforms:
   linux: {verified: "0.142.0 on 2026-12-15"}
   windows:
+    verified: "0.142.0 on 2026-12-16"
     # On Windows 0.142.0 tries an encrypted connection even with SSL Mode "Disabled" (the default), and then cannot reach a server without encryption. PGSSLMODE is what its PostgreSQL library falls back on.
     env: {WHODB_DISABLE_UPDATE_CHECK: "true", PGSSLMODE: disable}
     keep: [AppData/Local/baml]

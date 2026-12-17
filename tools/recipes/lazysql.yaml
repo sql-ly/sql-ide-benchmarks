@@ -42,6 +42,7 @@ unavailable:
 platforms:
   linux: {verified: "0.7.0 on 2026-12-16"}
   windows:
+    verified: "0.7.0 on 2026-12-16"
     launch: ["{{app}}/lazysql.exe", -no-telemetry, -config, "{{home}}/lazysql.toml", "{{scheme}}://{{user}}:{{password}}@{{host}}:{{port}}/{{database}}{{extra}}"]
     # On Windows it ignores pasted text and never opens $SQL_EDITOR, so the query is typed.
     seed:

@@ -95,6 +95,7 @@ unavailable:
 platforms:
   linux: {verified: "5.3.9-beta.2 on 2026-12-16"}
   windows:
+    verified: "5.3.9-beta.2 on 2026-12-16"
     launch: ["{{app}}/Chat2DB Community/Chat2DB Community.exe"]
     seed_command: []
     open:  # the same steps as on Linux, without its window title bar, and slower to start the first time

@@ -56,6 +56,7 @@ ignore: ["1300 1021 602 40"]
 platforms:
   linux: {verified: "9.20 on 2026-12-16"}
   windows:  # the packaged desktop app, which brings its own browser window and Python server
+    verified: "9.20 on 2026-12-16"
     kind: electron
     server: []
     url: ""

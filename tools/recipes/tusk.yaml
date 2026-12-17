@@ -23,6 +23,7 @@ unavailable:
 platforms:
   linux: {verified: "0.2.1 on 2026-12-16"}
   windows:
+    verified: "0.2.1 on 2026-12-16"
     launch: ["{{app}}/Tusk.exe"]
     vars: {data: AppData/Roaming/tusk}
     seed_command: ["{{python}}", -m, bench.wincred, put, "Bench.tusk-postgres", Bench, "{{password}}"]

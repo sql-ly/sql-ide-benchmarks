@@ -34,6 +34,7 @@ full:
 platforms:
   linux: {verified: "6.3.5 on 2026-12-15"}
   windows:
+    verified: "6.3.5 on 2026-12-16"
     launch: ["{{app}}/Beekeeper Studio.exe", "--remote-debugging-port={{cdp}}", "--remote-allow-origins=http://127.0.0.1:{{cdp}}"]
     seed:
       - path: AppData/Roaming/beekeeper-studio/user.config.ini

@@ -20,6 +20,7 @@ full: {same_as_default: true}
 platforms:
   linux: {verified: "12.23 on 2026-12-15"}
   windows:
+    verified: "12.23 on 2026-12-16"
     launch: ["{{app}}/heidisql.exe", "-n", "8", "-l", "libpq-17.dll", "-h", "{{host}}", "-P", "{{port}}", "-u", "{{user}}", "-p", "{{password}}", "--databases={{database}}"]
     # The portable edition keeps its settings beside the program.
     seed:

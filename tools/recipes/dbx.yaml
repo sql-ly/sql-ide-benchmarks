@@ -52,5 +52,6 @@ full:
 platforms:
   linux: {verified: "0.6.81 on 2026-12-16"}
   windows:
+    verified: "0.6.81 on 2026-12-16"
     launch: ["{{localappdata}}/DBX/dbx.exe"]
     vars: {data: AppData/Roaming/com.dbx.app}

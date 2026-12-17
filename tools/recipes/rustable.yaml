@@ -25,6 +25,7 @@ unavailable: {E4: "its editor ignores Page Down"}
 platforms:
   linux: {verified: "0.5.5 on 2026-12-16"}
   windows:
+    verified: "0.5.5 on 2026-12-16"
     launch: ["{{app}}/Rustable-windows-x86_64/rustable.exe"]
     vars: {data: AppData/Roaming/rustable/data}
     seed_command: ["{{python}}", -m, bench.wincred, put, "connection-1-password.dev.rustable.app", connection-1-password, "{{password}}"]

@@ -20,4 +20,5 @@ full: {same_as_default: true}
 platforms:
   linux: {verified: "0.4.7 on 2026-12-16"}
   windows:
+    verified: "0.4.7 on 2026-12-16"
     launch: ["{{app}}/rainfrog.exe", --url, "{{scheme}}://{{user}}:{{password}}@{{host}}:{{port}}/{{database}}"]

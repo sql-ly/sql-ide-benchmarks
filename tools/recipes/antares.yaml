@@ -45,6 +45,7 @@ full:
 platforms:
   linux: {verified: "1.0.0 on 2026-12-15"}
   windows:
+    verified: "1.0.0 on 2026-12-16"
     launch: ["{{app}}/Antares.exe", "--remote-debugging-port={{cdp}}", "--remote-allow-origins=http://127.0.0.1:{{cdp}}"]
     full:
       seed:

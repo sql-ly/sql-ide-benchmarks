@@ -51,6 +51,7 @@ unavailable:
 platforms:
   linux: {verified: "0.5.7 on 2026-12-16"}
   windows:
+    verified: "0.5.7 on 2026-12-16"
     launch: ["{{app}}/PFiles/Tablio/tablio.exe"]
     # Tablio asks Windows for the home folder and gets the real one.
     real_paths: ["{{userhome}}/.tablio"]

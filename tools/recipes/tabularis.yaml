@@ -53,6 +53,7 @@ full:  # "All" in the page size menu under the first result; it then holds for e
 platforms:
   linux: {verified: "0.36.0 on 2026-12-15"}
   windows:
+    verified: "0.36.0 on 2026-12-16"
     launch: ["{{app}}/tabularis.exe"]
     vars: {plugins: AppData/Roaming/tabularis/plugins/drivers}
     keep: [AppData/Roaming/tabularis/plugins/drivers]

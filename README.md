@@ -40,10 +40,11 @@ Software that was already on the machine is left alone. The downloaded database 
 | Part | State |
 | --- | --- |
 | Setup, run and teardown with `scripts/run.sh container` | Run end to end from a fresh clone, on Windows with Docker Desktop |
-| `scripts/run.ps1` and the `desktop` mode | Never run end to end |
+| `scripts/run.ps1` from a fresh clone | Never run end to end; the Windows runs below called its steps one by one |
 | Linux tools on PostgreSQL | 22 verified in the container |
+| Windows tools on a real desktop | 26 verified: 23 on PostgreSQL, 4 on SQL Server and 3 on MySQL, with 10 of the tests |
 | Other databases | Seeded and counted; no tool has been driven against them yet |
-| Windows and macOS tools | None verified: the input drivers for both have never driven a tool |
+| macOS tools | None verified: the input driver for macOS has never driven a tool |
 | Published results | None |
 
 ## Smaller runs

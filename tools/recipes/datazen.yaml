@@ -75,6 +75,7 @@ platforms:
     # DataZen refuses to work when it cannot tell who is logged in. A desktop session always sets USER and the container does not; bench is the real account.
     env: {USER: bench, LOGNAME: bench}
   windows:
+    verified: "0.3.0 on 2026-12-16"
     launch: ["{{app}}/DataZen.exe"]
     seed:
       - path: AppData/Roaming/com.tbeasy.datazen/settings.json

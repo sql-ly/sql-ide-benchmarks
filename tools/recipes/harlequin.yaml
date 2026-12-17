@@ -25,6 +25,7 @@ full:
 platforms:
   linux: {verified: "2.18.0 on 2026-12-16"}
   windows:
+    verified: "2.18.0 on 2026-12-16"
     launch: ["{{app}}/Scripts/harlequin.exe", -a, postgres, "postgresql://{{user}}:{{password}}@{{host}}:{{port}}/{{database}}"]
     seed: []
     seed_command: []

@@ -58,4 +58,5 @@ platforms:
   linux:
     launch: ["{{app}}/DbVisualizer/dbvisgui.sh"]
   windows:
+    verified: "26.3.1 on 2026-12-16"
     launch: ["{{programfiles}}/DbVisualizer/dbvis.exe"]

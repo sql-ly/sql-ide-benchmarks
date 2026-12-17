@@ -78,4 +78,5 @@ unavailable:
   M2: *page
 platforms:
   windows:
+    verified: "26.10.0.1 on 2026-12-16"
     launch: ["{{localappdata}}/Programs/MySQL/MySQL Workbench/MySQL Workbench.exe"]
