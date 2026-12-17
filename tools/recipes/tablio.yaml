@@ -38,9 +38,10 @@ after_paste:
 run: ["key ctrl+enter"]
 cancel: ["click 460 110"]
 focus_results: ["click 1000 800"]
-copy_all: ["key ctrl+a", "key ctrl+c"]
-full: {unsupported: "keeps at most 50,000 rows of a result and has no setting for it"}
+# It can copy one cell or one row, nothing more.
+full: {unsupported: "keeps at most 50,000 rows of a result and has no setting for it", up_to: 50000}
 unavailable:
+  G3: "has no select-all; it copies one cell or one row at a time"
   E2: "the editor refuses text copied from another program under this benchmark's clipboard, which may be the fault of that clipboard"
   E3: "the editor refuses text copied from another program under this benchmark's clipboard, which may be the fault of that clipboard"
   E4: "the editor refuses text copied from another program under this benchmark's clipboard, which may be the fault of that clipboard"

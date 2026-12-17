@@ -56,7 +56,7 @@ class Session:
                     self.r[k] = {**self.r[k], **v}
                 elif k == "seed":
                     self.r["seed"] = self.r.get("seed", []) + v
-                elif k not in ("same_as_default", "unsupported"):
+                elif k not in ("same_as_default", "unsupported", "up_to"):
                     self.r[k] = v
         self.home = STATE / "home" / tool["id"]
         self.input, self.screen, self.sampler, self.tree, self.server = Input(), None, None, None, None

@@ -23,6 +23,8 @@ focus_results: ["click 1300 838"]
 # No last_row and no copy_all: the grid loads 100 rows at a time while scrolling, so Ctrl+End stops at row 100 and Ctrl+A then Ctrl+C copies 100 rows.
 # The toolbar says "Unlimited rows". Every row is spooled to a file and the grid reads it back page by page.
 full: {same_as_default: true}
+unavailable:
+  G3: "the grid loads 100 rows at a time, and select-all copies only the rows loaded so far"
 platforms:
   linux: {verified: "7.3.7 on 2026-12-15"}
   windows:

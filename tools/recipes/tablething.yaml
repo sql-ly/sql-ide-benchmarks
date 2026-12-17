@@ -23,6 +23,8 @@ run: ["key ctrl+enter"]
 cancel: ["click 1443 565"]
 focus_results: ["click 800 850"]
 full: {unsupported: "shows results in pages of 100 rows and has no setting for it"}
+unavailable:
+  G3: "shows results in pages of 100 rows and has no setting for it"
 platforms:
   linux: {verified: "0.16.4 on 2026-12-15"}
   windows:

@@ -16,6 +16,7 @@ from . import config
 from .catalog import get, status, tools
 from .config import ENGINES, OS, RESULTS, STATE, TIERS
 
+ROWS_NEEDED = {"F1": 100, "F2": 5000, "G3": 5000}  # a tool with a fixed limit above this can still take the test
 STATES = ("verified", "untested", "no-recipe", "unsupported", "skipped")
 
 
@@ -238,7 +239,7 @@ def run_tool(tool, tests, mode, rep, a, emit, out):
             if mode == "full" and not full:
                 emit(tool, t, rep, skipped="recipe has no way to turn the row limit off")
                 continue
-            if mode == "full" and full.get("unsupported"):
+            if mode == "full" and full.get("unsupported") and ROWS_NEEDED.get(t["id"], 10**9) > full.get("up_to", 0):
                 emit(tool, t, rep, skipped=full["unsupported"])
                 continue
             if dead >= 3:

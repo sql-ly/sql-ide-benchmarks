@@ -99,3 +99,5 @@ platforms:
       - wait 4
       - settle 1
     cancel: ["click 775 138"]
+    # Ctrl+A takes the page of 1,000 rows. A button then offers the rest, and after it only the copy button takes them all.
+    copy_all: ["key ctrl+a", "wait 0.5", "click 1062 650", "wait 1", "click 468 651"]

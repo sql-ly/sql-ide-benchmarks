@@ -73,6 +73,8 @@ class Input(BaseInput):
     def _front(self, h):
         """Windows lets a background process take the foreground only right after input, and may refuse a window that is brand new."""
         for _ in range(20):
+            if not (u.IsWindow(w.HWND(h)) and u.IsWindowVisible(w.HWND(h))):
+                raise RuntimeError("that window has closed by itself")  # a splash screen; waiting for it would be charged to the tool
             # Alt is what Windows accepts for this. The key inside it, which no program uses, keeps the tool's menu bar from opening.
             self._send_key("alt", True)
             for flags in (0, 2):
@@ -234,13 +236,13 @@ class Input(BaseInput):
         return found
 
     def arrange(self, pids):
-        for _ in range(5):
+        for _ in range(50):
             try:
                 return self._arrange(pids)
             except RuntimeError:
-                if u.IsWindow(w.HWND(self.arranged)):
+                if u.IsWindow(w.HWND(self.arranged)) and u.IsWindowVisible(w.HWND(self.arranged)):
                     raise
-                time.sleep(0.5)  # it was a splash screen, and it has closed by itself
+                time.sleep(0.05)  # it was a splash screen, and it has closed by itself
         raise RuntimeError("no window of the tool stays open")
 
     def rearrange(self, pids):

@@ -43,7 +43,7 @@ Only when each screenshot shows what the test claims, add `verified: <version> o
 | `whole_page` | Web tools whose result is a new page: a JavaScript test for something at its very end, such as `document.querySelector("textarea")`. A page cut off halfway fails. |
 | `ignore` | Screen areas, `X Y WIDTH HEIGHT`, whose changes are not timed. Only for notifications that disappear by themselves and for progress bars that keep moving after the result is complete, never for anything that shows the result. Say in a comment what is there. |
 | `unavailable` | Tests this tool cannot take, with the reason: `{E2: "its editor refuses a pasted script"}`. Shown as n/a. Use it for things the tool cannot do, never for a slow or bad result. |
-| `full` | How to turn the row limit off: any of the keys above to override, `seed` files to add, `same_as_default: true` if there is no limit, or `unsupported: <reason>`. |
+| `full` | How to turn the row limit off: any of the keys above to override, `seed` files to add, `same_as_default: true` if there is no limit, or `unsupported: <reason>`. A tool with a fixed limit adds `up_to: <rows>`, and then still takes the tests that stay below it. |
 | `platforms` | One entry per OS this recipe works on, with overrides and `verified`. |
 
 Template variables: `{{app}}` (install folder), `{{home}}` (profile), `{{host}}`, `{{port}}`, `{{user}}`, `{{password}}`, `{{database}}`, `{{engine}}`, `{{cdp}}`, `{{python}}`.
